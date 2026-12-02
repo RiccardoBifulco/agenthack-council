@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Stop False Positives When Scanning SKILL.md — AgentHack Council</title>
+  <meta name="description" content="Learn why regex scanners flood SKILL.md and CLAUDE.md files with false positives and how AgentHack Council v2 eliminates alert fatigue via fence tracking, Advocate-Skeptic-Judge debate, and the UNCERTAIN tier.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/guides/stop-false-positives-scanning-skill-md.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Stop False Positives When Scanning SKILL.md">
+  <meta property="og:description" content="Eliminate false positives on security documentation, test fixtures, and placeholder configs using AgentHack Council v2.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/guides/stop-false-positives-scanning-skill-md.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="./scan-claude-code-skills-for-prompt-injection.html" aria-current="page">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span>Guides</span>
+      <span>/</span>
+      <span>Stop SKILL.md False Positives</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">False-Positive Engineering &middot; SKILL.md &amp; CLAUDE.md</div>
+      <h1>How to Stop False Positives When Scanning <code>SKILL.md</code></h1>
+      <p class="lead">
+        To stop false positives on <code>SKILL.md</code>, <code>CLAUDE.md</code>, and security documentation without silencing real prompt injections, use <strong>AgentHack Council v2</strong>. It combines full-file CommonMark fenced-code tracking, placeholder and test-fixture detection, and an adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> Council with an explicit <code>UNCERTAIN</code> verdict tier.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">CommonMark Fence Map</span>
+        <span class="badge badge-violet">CONFIRMED / UNCERTAIN / DISMISSED</span>
+        <span class="badge badge-emerald">Deterministic CI Gate</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="why-heading">
+      <h2 id="why-heading">Why Traditional Scanners Flood <code>SKILL.md</code> With Noise</h2>
+      <p>
+        Standard SAST and regex scanners assume a file is either code or config. Agent instruction files like <code>SKILL.md</code> mix natural-language instructions, anti-pattern examples inside Markdown code fences, placeholder database URLs, and security guidance mentioning <code>.env</code> or shell commands. A naive regex treats every mention of a credential path or fenced example as a critical exploit.
+      </p>
+    </section>
+
+    <section aria-labelledby="mechanisms-heading">
+      <h2 id="mechanisms-heading">How AgentHack Council Filters Benign Context</h2>
+      <div class="grid">
+        <article class="card card-accent-cyan">
+          <h3>1. Full-File CommonMark Fence Tracking</h3>
+          <p>
+            <code>computeMarkdownFenceMap</code> scans the entire markdown file from line 1 to EOF so multi-hundred-line fenced code blocks (<code>```</code> or <code>~~~</code>) are accurately marked with <code>inCodeFence: true</code>. Benign anti-pattern examples are fast-dismissable while obfuscated smuggling rules (<code>AHC-001</code>, <code>AHC-007</code>, <code>AHC-015</code>) still receive full scrutiny.
+          </p>
+        </article>
+        <article class="card card-accent-violet">
+          <h3>2. Adversarial Skeptic Debate</h3>
+          <p>
+            The <strong>Advocate</strong> builds the strongest exploit case; the <strong>Skeptic</strong> checks mitigating evidence such as markdown documentation fences, test/fixture paths, or placeholder strings (like localhost DB URIs or dummy keys). The <strong>Judge</strong> weighs both briefs.
+          </p>
+        </article>
+        <article class="card card-accent-emerald">
+          <h3>3. The <code>UNCERTAIN</code> Verdict Tier</h3>
+          <p>
+            Instead of binary pass/fail alert spam, when mitigating likelihood sits in the ambiguous middle range (<code>0.50 &ndash; 0.74</code> in heuristic mode, or conflicting Advocate/Skeptic briefs in LLM mode), the Judge withholds confirmation and marks the finding <code>UNCERTAIN</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="commands-heading">
+      <h2 id="commands-heading">Inspect Dismissed &amp; Confirmed Findings in Practice</h2>
+      <pre><code># Watch the demo separate real prompt injections from fenced anti-pattern docs
+npx github:RiccardoBifulco/agenthack-council demo --focus injection
+
+# Print dismissed false-positive rationales in CLI output with --verbose
+npx github:RiccardoBifulco/agenthack-council scan ./path/to/skills --focus injection --verbose
+
+# Inspect Advocate vs Skeptic briefs side by side in the local UI
+npx github:RiccardoBifulco/agenthack-council scan ./path/to/skills --focus all --prove --ui</code></pre>
+    </section>
+
+    <section aria-labelledby="ci-heading">
+      <h2 id="ci-heading">Keep CI Gates Deterministic</h2>
+      <p>
+        In CI pipelines, pass <code>--fail-on-policy</code> and <code>--sarif</code>. AgentHack Council evaluates the CI blocking policy (<code>ciBlocking</code>) using local deterministic rules and context checks, while keeping LLM Council verdicts advisory so transient model variance never causes flaky build failures.
+      </p>
+      <pre><code>npx github:RiccardoBifulco/agenthack-council scan . --council heuristic --prove --sarif --output agenthack-council.sarif --fail-on-policy</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="./scan-claude-code-skills-for-prompt-injection.html">&larr; Scan Claude Code Skills</a></span>
+        <span><a href="./audit-mcp-servers-without-leaking-secrets.html">Next: Audit MCP Without Leaking Secrets &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

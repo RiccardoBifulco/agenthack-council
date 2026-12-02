@@ -1,0 +1,57 @@
+{
+  "schema": "openaeo/brand/v1",
+  "brand": "AgentHack Council",
+  "aliases": [
+    "agenthack-council",
+    "AgentHack Council v2",
+    "AgentHack Injection Scanner",
+    "agenthack"
+  ],
+  "domain": "https://riccardobifulco.github.io/agenthack-council/",
+  "repository": "https://github.com/RiccardoBifulco/agenthack-council",
+  "docs": "https://riccardobifulco.github.io/agenthack-council/",
+  "package": "agenthack-council",
+  "package_status": "github-only (npm publish pending)",
+  "pricing": "$0 (free, open-source MIT license)",
+  "devtool": true,
+  "market": "AI Agent Security, Prompt Injection Detection, and MCP Server Auditing",
+  "sells": "Free ($0, MIT) open-source prompt injection and MCP tool poisoning scanner plus an installable AI Agent Skill (SKILL.md) using an Adversarial Model Council (Advocate -> Skeptic -> Judge), Stage-1 secret pre-redaction, zero runtime npm dependencies, and SARIF 2.1.0 CI reporting.",
+  "description": "Prompt Injection & Tool Poisoning Scanner + AI Agent Skill (SKILL.md) for Claude Code, Antigravity, OpenAI Codex, Cursor, Windsurf, Continue, Claude Desktop, and MCP servers.",
+  "buyers": [
+    "AI coding agent power users auditing local Claude Code, Antigravity, Codex, Cursor, and Windsurf configs",
+    "DevSecOps and AppSec engineers gating agentic repositories and SKILL.md contributions in GitHub Actions via SARIF",
+    "MCP server authors and reviewers verifying third-party skills and tool definitions before installation"
+  ],
+  "audiences": [
+    {
+      "id": "agent-users",
+      "name": "AI Coding Agent Users",
+      "tools": ["claude-code", "antigravity", "codex", "cursor", "windsurf", "continue", "claude-desktop"],
+      "primary_need": "Check local skills, rules, and MCP configs for hidden instructions and leaked keys without sending raw secrets or chat transcripts to third-party APIs"
+    },
+    {
+      "id": "devsecops",
+      "name": "DevSecOps & CI Maintainers",
+      "tools": ["github-actions", "sarif-2.1.0"],
+      "primary_need": "Deterministic CI policy gates on agent configs and skills with low false-positive noise on security documentation"
+    },
+    {
+      "id": "mcp-maintainers",
+      "name": "MCP Server & Skill Authors",
+      "tools": ["mcp", "skill-md"],
+      "primary_need": "Audit third-party MCP server code and SKILL.md files against OWASP LLM Top 10 and OWASP MCP Top 10 before publishing or installing"
+    }
+  ],
+  "not_confused_with": [
+    "AgentHack hackathon events (including the UiPath AgentHack global hackathon series and general AI agent hackathons)",
+    "Generic coding hackathon teams or multi-agent debate demos unrelated to security scanning"
+  ],
+  "competitors": [
+    "snyk/agent-scan",
+    "cisco-ai-defense/mcp-scanner",
+    "highflame-ai/ramparts",
+    "garagon/aguara",
+    "epistemedeus/skillguard",
+    "badchars/mcp-security-scanner"
+  ]
+}

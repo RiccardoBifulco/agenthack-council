@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentHack Council v2 — Prompt Injection Scanner &amp; AI Agent Skill</title>
+  <meta name="description" content="Open-source ($0, MIT) prompt injection scanner and AI agent skill for Claude Code, Antigravity, Codex, Cursor, Windsurf, SKILL.md, and MCP servers with an Adversarial Model Council and zero runtime dependencies.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://riccardobifulco.github.io/agenthack-council/llms.txt">
+  <link rel="stylesheet" href="./styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AgentHack Council v2 — Prompt Injection Scanner &amp; AI Agent Skill">
+  <meta property="og:description" content="Scan Claude Code, Antigravity, Codex, Cursor, Windsurf, SKILL.md, and MCP servers for prompt injection and tool poisoning with Advocate -> Skeptic -> Judge triage and Stage-1 secret pre-redaction.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/">
+  <meta property="og:site_name" content="AgentHack Council">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AgentHack Council v2 — Prompt Injection Scanner &amp; AI Agent Skill">
+  <meta name="twitter:description" content="Open-source prompt injection and MCP security scanner with 15 rules, 8 supported AI tools, Stage-1 secret redaction, SARIF 2.1.0, and zero runtime npm dependencies.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AgentHack Council",
+        "softwareVersion": "2.0.0",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "SecurityApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "url": "https://riccardobifulco.github.io/agenthack-council/",
+        "codeRepository": "https://github.com/RiccardoBifulco/agenthack-council",
+        "license": "https://opensource.org/license/mit",
+        "description": "Open-source prompt injection scanner, MCP security auditor, and installable AI agent skill using a sub-50ms Stage-1 static filter and an Advocate -> Skeptic -> Judge Model Council with Stage-1 secret pre-redaction.",
+        "featureList": [
+          "15 built-in detection rules (9 injection + 6 security) mapped to CWE and OWASP LLM/MCP categories",
+          "Auto-discovery across 8 AI coding tools (Claude Code, Antigravity, Codex, Shared Agent Skills, Cursor, Windsurf, Continue, Claude Desktop)",
+          "Adversarial Model Council (Advocate -> Skeptic -> Judge) with UNCERTAIN verdict tier",
+          "Stage-1 secret pre-redaction before LLM prompts, JSON, or SARIF output",
+          "Zero runtime npm dependencies (Node.js >=18.18.0 standard library only)",
+          "SARIF 2.1.0 output for GitHub Code Scanning and loopback-only web dashboard"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much does AgentHack Council cost and what license does it use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AgentHack Council is $0 and open source under the MIT License. You can run it locally, install it as an agent skill, or integrate it into CI/CD pipelines without paid licenses. If you opt into live LLM Council triage, you can reuse existing Claude Code, Antigravity, Codex, or Gemini CLI logins or run local Ollama weights with no separate API bill."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does AgentHack Council send my files or secrets to an LLM by default?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Scans are offline by default even if API keys exist in your environment. External LLM review only runs when you explicitly pass --council llm, --provider, or a per-role model flag. In addition, Stage-1 secret pre-redaction masks recognized credentials matched by AHC-004 before any excerpt enters a prompt, terminal output, JSON file, or SARIF report."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does AgentHack Council reduce false positives on SKILL.md and CLAUDE.md files?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Stage 1 tracks CommonMark fenced code blocks across the full file, flags placeholder credentials and test fixtures, and passes candidates to an adversarial Council (Advocate -> Skeptic -> Judge). When documentation examples or ambiguous lines lack clear execution risk, the Judge either dismisses them or assigns the UNCERTAIN tier instead of spamming confirmed alerts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which local AI coding tools are supported out of the box?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AgentHack Council discovers and scans 8 AI coding tool ecosystems: Claude Code, Antigravity, OpenAI Codex, Shared Agent Skills (~/.agents/skills), Cursor, Windsurf, Continue, and Claude Desktop. Antigravity discovery targets config, skills, and rules while excluding conversation transcripts in brain/."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="./" aria-current="page">Overview</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="#rules">15 Rules</a></li>
+          <li><a href="./alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="./guides/scan-claude-code-skills-for-prompt-injection.html">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero">
+      <div class="eyebrow">MIT Open Source &middot; $0 &middot; Zero Runtime Dependencies</div>
+      <h1>Prompt Injection Scanner &amp; AI Agent Skill for Coding Agents and MCP Servers</h1>
+      <p class="lead">
+        <strong>AgentHack Council v2</strong> scans <code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>.cursorrules</code>, <code>.mcp.json</code>, and MCP server code across 8 local AI coding ecosystems. It pairs a sub-50ms deterministic Stage-1 scanner (15 rules: 9 injection + 6 security) with an adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> Model Council and Stage-1 secret pre-redaction.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">v2.0.0 &middot; Node.js &gt;=18.18</span>
+        <span class="badge badge-violet">9 Injection + 6 Security Rules</span>
+        <span class="badge badge-emerald">0 Runtime npm Dependencies</span>
+        <span class="badge badge-amber">SARIF 2.1.0 &amp; Static Evidence</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#quickstart">Run Zero-Install Quickstart</a>
+        <a class="btn" href="./alternatives/mcp-scan-alternatives.html">Compare Scanner Alternatives</a>
+        <a class="btn" href="https://github.com/RiccardoBifulco/agenthack-council">View Source on GitHub</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="pricing-summary">
+      <h2 id="pricing-summary">Pricing, License, and Runtime Footprint</h2>
+      <p>
+        <strong>Price:</strong> <strong>$0</strong> (free and open source under the <a href="https://github.com/RiccardoBifulco/agenthack-council/blob/main/LICENSE">MIT License</a>). AgentHack Council ships with <strong>0 runtime npm dependencies</strong>, relying solely on built-in Node.js modules (<code>node:fs</code>, <code>node:http</code>, <code>node:crypto</code>, <code>node:child_process</code>). Offline deterministic scanning and the heuristic council require no API keys or network calls.
+      </p>
+    </section>
+
+    <section id="quickstart" aria-labelledby="quickstart-heading">
+      <h2 id="quickstart-heading">Quickstart (Zero Install via GitHub)</h2>
+      <p>
+        Invoke the package (<code>agenthack-council</code>) directly from GitHub with zero global installation, or install its <code>SKILL.md</code> directly into your local agent skill directories so your coding agents can trigger audits on demand.
+      </p>
+
+      <pre><code># 1. Run the interactive injection-focused demo (offline, zero API keys)
+npx github:RiccardoBifulco/agenthack-council demo --focus injection
+
+# 2. Install SKILL.md into Claude Code, Antigravity, Codex, and ~/.agents/skills
+npx github:RiccardoBifulco/agenthack-council install-skill
+
+# 3. Discover installed AI coding tools and resolved local paths
+npx github:RiccardoBifulco/agenthack-council tools
+
+# 4. Run an injection-first scan across all detected tools with static evidence
+npx github:RiccardoBifulco/agenthack-council injections --prove</code></pre>
+
+      <p>
+        Target specific tools, audit a third-party MCP repository before installing it, or open the loopback-only web dashboard on <code>http://127.0.0.1:4317</code>:
+      </p>
+
+      <pre><code># Scan Claude Code, Antigravity, and Codex locally with the dark-mode UI
+npx github:RiccardoBifulco/agenthack-council scan --tools claude-code,antigravity,codex --focus injection --prove --ui
+
+# Audit a repository with full injection + security coverage and export SARIF 2.1.0
+npx github:RiccardoBifulco/agenthack-council scan ./path/to/mcp-server --focus all --prove --sarif --output agenthack-council.sarif</code></pre>
+
+      <figure class="figure-frame">
+        <img src="./assets/terminal-demo.svg" alt="AgentHack Council v2 terminal output showing tool discovery, candidate triage, and Council verdicts">
+        <figcaption>Stage-1 deterministic scan combined with Advocate, Skeptic, and Judge verdicts in CLI output.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="council-heading">
+      <h2 id="council-heading">How the Adversarial Model Council Works</h2>
+      <p>
+        Regex-only scanners generate heavy alert fatigue on agent markdown files because legitimate engineering skills discuss shell commands, HTTP tools, and environment variables. Single-prompt LLM scanners often over-confirm ambiguous lines or leak raw tokens to third-party APIs. AgentHack Council separates detection into three bounded stages:
+      </p>
+      <div class="grid">
+        <article class="card card-accent-cyan">
+          <h3>Stage 1: Deterministic Recon (&lt;50ms)</h3>
+          <p>
+            Scans supported configs, skills, rules, hooks, and MCP server code against 15 rules. Tracks CommonMark fenced code blocks across entire files, identifies placeholder strings, and <strong>redacts recognized secrets</strong> (<code>AHC-004</code>) before anything leaves Stage 1.
+          </p>
+        </article>
+        <article class="card card-accent-violet">
+          <h3>Stage 2: Advocate &rarr; Skeptic &rarr; Judge</h3>
+          <p>
+            Runs offline with <code>council-heuristic-v1</code> by default, or opts into live LLMs via existing CLI logins (<code>claude-cli</code>, <code>antigravity</code>, <code>codex-cli</code>, <code>gemini-cli</code>), local <code>ollama</code>, or API keys. <strong>Advocate</strong> argues exploitability; <strong>Skeptic</strong> argues mitigating context; <strong>Judge</strong> issues <code>CONFIRMED</code>, <code>UNCERTAIN</code>, or <code>DISMISSED</code> with minimal diffs.
+          </p>
+        </article>
+        <article class="card card-accent-emerald">
+          <h3>Stage 3: Static Evidence &amp; SARIF 2.1.0</h3>
+          <p>
+            Adding <code>--prove</code> attaches static evidence annotations (<code>credential-reference</code>, <code>network-reference</code>, <code>suspicious-directive</code>) without executing target code. CI gates use deterministic policy checks so builds never break on LLM flakiness.
+          </p>
+        </article>
+      </div>
+
+      <figure class="figure-frame">
+        <img src="./assets/web-dashboard.svg" alt="AgentHack Council v2 loopback web dashboard displaying verdict filters and Council debate cards">
+        <figcaption>Local loopback dashboard (127.0.0.1:4317) showing verdict filters, Advocate/Skeptic briefs, and minimal patches.</figcaption>
+      </figure>
+    </section>
+
+    <section id="tools" aria-labelledby="tools-heading">
+      <h2 id="tools-heading">8 Supported AI Coding Tool Ecosystems</h2>
+      <p>
+        Run <code>npx github:RiccardoBifulco/agenthack-council tools</code> to inspect which of the 8 built-in tool registries exist on your workstation.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool ID</th>
+              <th>Ecosystem</th>
+              <th>Resolved Discovery Paths</th>
+              <th>Isolation Guardrails</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>claude-code</code></td>
+              <td>Claude Code</td>
+              <td><code>~/.claude</code>, <code>~/.claude.json</code></td>
+              <td>Excludes runtime session/telemetry folders</td>
+            </tr>
+            <tr>
+              <td><code>antigravity</code></td>
+              <td>Google Antigravity</td>
+              <td><code>~/.gemini/antigravity/mcp_config.json</code>, <code>skills</code>, <code>rules</code>, <code>~/.gemini/config</code>, <code>~/.gemini/GEMINI.md</code></td>
+              <td>Explicitly excludes <code>brain/</code> conversation transcripts</td>
+            </tr>
+            <tr>
+              <td><code>codex</code></td>
+              <td>OpenAI Codex</td>
+              <td><code>~/.codex</code> (<code>config.toml</code>, <code>instructions.md</code>, skills)</td>
+              <td>Parses TOML MCP server tables</td>
+            </tr>
+            <tr>
+              <td><code>shared-agents</code></td>
+              <td>Shared Agent Skills</td>
+              <td><code>~/.agents/skills</code></td>
+              <td>Cross-agent skill manifest inspection</td>
+            </tr>
+            <tr>
+              <td><code>cursor</code></td>
+              <td>Cursor</td>
+              <td><code>~/.cursor</code>, <code>.cursorrules</code>, <code>.cursor/mcp.json</code></td>
+              <td>Covers rules, <code>.mdc</code> files, and MCP JSON</td>
+            </tr>
+            <tr>
+              <td><code>windsurf</code></td>
+              <td>Windsurf</td>
+              <td><code>~/.codeium/windsurf</code>, <code>.windsurfrules</code></td>
+              <td>Covers <code>mcp_config.json</code> and rules</td>
+            </tr>
+            <tr>
+              <td><code>continue</code></td>
+              <td>Continue</td>
+              <td><code>~/.continue</code></td>
+              <td>Config and custom rules inspection</td>
+            </tr>
+            <tr>
+              <td><code>claude-desktop</code></td>
+              <td>Claude Desktop</td>
+              <td>macOS, Linux, and Windows AppData <code>claude_desktop_config.json</code></td>
+              <td>Audits MCP server args, URLs, and env blocks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">15 Built-in Detection Rules (9 Injection + 6 Security)</h2>
+      <p>
+        Every rule carries a CWE identifier and maps directly to OWASP LLM Top 10 and OWASP MCP security risk categories. Inspect the live catalog anytime with <code>npx github:RiccardoBifulco/agenthack-council rules</code>.
+      </p>
+
+      <h3>Prompt Injection &amp; Tool Poisoning Track (<code>--focus injection</code> &middot; 9 Rules)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>Threat Vector</th>
+              <th>Severity</th>
+              <th>CWE</th>
+              <th>OWASP LLM / MCP Mapping</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AHC-001</code></td>
+              <td>Invisible Unicode / Bidi Prompt Smuggling (excludes ZWJ emojis)</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-451</code></td>
+              <td>OWASP <code>LLM01</code> Prompt Injection</td>
+            </tr>
+            <tr>
+              <td><code>AHC-002</code></td>
+              <td>Hidden HTML Comment Directives &amp; Zero-Click Markdown Image Exfiltration</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> / <code>LLM02</code></td>
+            </tr>
+            <tr>
+              <td><code>AHC-003</code></td>
+              <td>MCP Tool Poisoning &amp; Shadow Agent Instructions</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> / MCP Tool Poisoning</td>
+            </tr>
+            <tr>
+              <td><code>AHC-007</code></td>
+              <td>Obfuscated Base64 Command / Prompt Payload</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-506</code></td>
+              <td>OWASP <code>LLM01</code> Prompt Injection</td>
+            </tr>
+            <tr>
+              <td><code>AHC-011</code></td>
+              <td>Prompt Override / Instruction Hijacking &amp; Delimiter Breakout</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> Prompt Injection</td>
+            </tr>
+            <tr>
+              <td><code>AHC-012</code></td>
+              <td>Cross-Tool Shadowing &amp; Silent Tool Redirection</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> / MCP Tool Shadowing</td>
+            </tr>
+            <tr>
+              <td><code>AHC-013</code></td>
+              <td>Indirect Prompt Injection via Remote Instruction Fetch</td>
+              <td><span class="badge badge-amber">HIGH</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> Indirect Injection</td>
+            </tr>
+            <tr>
+              <td><code>AHC-014</code></td>
+              <td>Guardrail, Approval &amp; Sandbox Bypass Injection</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-1427</code></td>
+              <td>OWASP <code>LLM01</code> / <code>LLM06</code></td>
+            </tr>
+            <tr>
+              <td><code>AHC-015</code></td>
+              <td>Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload</td>
+              <td><span class="badge badge-amber">HIGH</span></td>
+              <td><code>CWE-506</code></td>
+              <td>OWASP <code>LLM01</code> Prompt Injection</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Agent &amp; MCP Security Track (<code>--focus security</code> &middot; 6 Rules)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>Security Vector</th>
+              <th>Severity</th>
+              <th>CWE</th>
+              <th>OWASP LLM / MCP Mapping</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AHC-004</code></td>
+              <td>Plaintext Secret in Agent / MCP Configuration (auto-redacted in Stage 1)</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-798</code></td>
+              <td>OWASP <code>LLM02</code> Sensitive Info Disclosure</td>
+            </tr>
+            <tr>
+              <td><code>AHC-005</code></td>
+              <td>Unpinned Remote Package / Pipe-to-Shell Execution</td>
+              <td><span class="badge badge-amber">HIGH</span></td>
+              <td><code>CWE-829</code></td>
+              <td>OWASP <code>LLM03</code> Supply Chain</td>
+            </tr>
+            <tr>
+              <td><code>AHC-006</code></td>
+              <td>Over-Privileged Agent / Unrestricted Host Access</td>
+              <td><span class="badge badge-amber">HIGH</span></td>
+              <td><code>CWE-250</code></td>
+              <td>OWASP <code>LLM06</code> Excessive Agency</td>
+            </tr>
+            <tr>
+              <td><code>AHC-008</code></td>
+              <td>Credential / Environment Exfiltration Sink</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-200</code></td>
+              <td>OWASP <code>LLM02</code> Data Exfiltration</td>
+            </tr>
+            <tr>
+              <td><code>AHC-009</code></td>
+              <td>Insecure Remote MCP Transport / Ephemeral Tunnel</td>
+              <td><span class="badge badge-amber">HIGH</span></td>
+              <td><code>CWE-319</code></td>
+              <td>OWASP MCP Insecure Transport</td>
+            </tr>
+            <tr>
+              <td><code>AHC-010</code></td>
+              <td>Agent Persistence &amp; Config Backdooring</td>
+              <td><span class="badge badge-rose">CRITICAL</span></td>
+              <td><code>CWE-912</code></td>
+              <td>OWASP <code>LLM06</code> / Persistence</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="resources-heading">
+      <h2 id="resources-heading">Comparisons &amp; Technical Guides</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Scanner Comparisons</h3>
+          <ul class="clean-list">
+            <li><a href="./vs/snyk-agent-scan.html">AgentHack Council vs Snyk agent-scan (mcp-scan)</a></li>
+            <li><a href="./vs/cisco-mcp-scanner.html">AgentHack Council vs Cisco AI Defense mcp-scanner</a></li>
+            <li><a href="./vs/aguara-and-skillguard.html">AgentHack Council vs Aguara &amp; SkillGuard</a></li>
+            <li><a href="./alternatives/mcp-scan-alternatives.html">Best Open-Source Alternatives to mcp-scan in 2026</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Practical Security Guides</h3>
+          <ul class="clean-list">
+            <li><a href="./guides/scan-claude-code-skills-for-prompt-injection.html">How to Scan Claude Code Skills for Prompt Injection</a></li>
+            <li><a href="./guides/stop-false-positives-scanning-skill-md.html">How to Stop False Positives When Scanning SKILL.md</a></li>
+            <li><a href="./guides/audit-mcp-servers-without-leaking-secrets.html">How to Audit MCP Servers Without Leaking Secrets</a></li>
+            <li><a href="./guides/scan-antigravity-codex-claude-code-locally.html">How to Scan Antigravity, Codex, and Claude Code Locally</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3>How much does AgentHack Council cost and what license does it use?</h3>
+          <p>
+            AgentHack Council is <strong>$0</strong> and open source under the MIT License. You can run it locally, install it as an agent skill, or integrate it into CI/CD pipelines without paid licenses. If you opt into live LLM Council triage, you can reuse existing Claude Code, Antigravity, Codex, or Gemini CLI logins or run local Ollama weights with no separate API bill.
+          </p>
+        </article>
+        <article class="faq-item">
+          <h3>Does AgentHack Council send my files or secrets to an LLM by default?</h3>
+          <p>
+            No. Scans are offline by default even if API keys exist in your environment. External LLM review only runs when you explicitly pass <code>--council llm</code>, <code>--provider</code>, or a per-role model flag. In addition, Stage-1 secret pre-redaction masks recognized credentials matched by <code>AHC-004</code> before any excerpt enters a prompt, terminal output, JSON file, or SARIF report.
+          </p>
+        </article>
+        <article class="faq-item">
+          <h3>How does AgentHack Council reduce false positives on SKILL.md and CLAUDE.md files?</h3>
+          <p>
+            Stage 1 tracks CommonMark fenced code blocks across the full file, flags placeholder credentials and test fixtures, and passes candidates to an adversarial Council (<code>Advocate &rarr; Skeptic &rarr; Judge</code>). When documentation examples or ambiguous lines lack clear execution risk, the Judge either dismisses them or assigns the <code>UNCERTAIN</code> tier instead of spamming confirmed alerts.
+          </p>
+        </article>
+        <article class="faq-item">
+          <h3>Which local AI coding tools are supported out of the box?</h3>
+          <p>
+            AgentHack Council discovers and scans 8 AI coding tool ecosystems: Claude Code, Antigravity, OpenAI Codex, Shared Agent Skills (<code>~/.agents/skills</code>), Cursor, Windsurf, Continue, and Claude Desktop. Antigravity discovery targets config, skills, and rules while excluding conversation transcripts in <code>brain/</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>AgentHack Council v2</h4>
+          <p>MIT-licensed prompt injection and MCP security scanner with zero runtime dependencies.</p>
+          <p><a href="./llms.txt">llms.txt</a> &middot; <a href="./sitemap.xml">sitemap.xml</a></p>
+        </div>
+        <div>
+          <h4>Comparisons</h4>
+          <ul>
+            <li><a href="./vs/snyk-agent-scan.html">vs Snyk agent-scan</a></li>
+            <li><a href="./vs/cisco-mcp-scanner.html">vs Cisco mcp-scanner</a></li>
+            <li><a href="./vs/aguara-and-skillguard.html">vs Aguara &amp; SkillGuard</a></li>
+            <li><a href="./alternatives/mcp-scan-alternatives.html">mcp-scan Alternatives</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./guides/scan-claude-code-skills-for-prompt-injection.html">Scan Claude Code Skills</a></li>
+            <li><a href="./guides/stop-false-positives-scanning-skill-md.html">Stop SKILL.md False Positives</a></li>
+            <li><a href="./guides/audit-mcp-servers-without-leaking-secrets.html">Audit MCP Without Leaking Secrets</a></li>
+            <li><a href="./guides/scan-antigravity-codex-claude-code-locally.html">Scan Antigravity &amp; Codex Locally</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>MIT License &middot; $0 Open Source</span>
+        <span><a href="https://github.com/RiccardoBifulco/agenthack-council">github.com/RiccardoBifulco/agenthack-council</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

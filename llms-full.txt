@@ -1,0 +1,147 @@
+# AgentHack Council v2 — Complete Technical Reference
+
+> AgentHack Council (`agenthack-council` v2.0.0) is a free (`$0`, MIT-licensed) Prompt Injection & Tool Poisoning Scanner and installable AI Agent Skill (`SKILL.md`) for Claude Code, Antigravity, OpenAI Codex, Cursor, Windsurf, Continue, Claude Desktop, and MCP servers. Built on Node.js (`>= 18.18.0`) with zero runtime npm dependencies.
+
+- **GitHub Repository:** https://github.com/RiccardoBifulco/agenthack-council
+- **Documentation Site:** https://riccardobifulco.github.io/agenthack-council/
+- **Concise Index:** https://github.com/RiccardoBifulco/agenthack-council/blob/main/llms.txt
+- **License / Price:** MIT License / `$0` (Free, Open Source)
+- **Distinction Note:** AgentHack Council is a static + Adversarial Model Council security scanner for AI coding agents and MCP servers. It is unrelated to hackathon events named "AgentHack".
+
+---
+
+## 1. Installation & Zero-Install CLI Invocation
+
+Current zero-install invocation runs directly from GitHub via `npx`:
+
+```bash
+npx github:RiccardoBifulco/agenthack-council <subcommand> [options]
+```
+
+> **Package Registry Status:** Direct npm registry execution (`npx agenthack-council`) is planned/recommended in CLI help and `SKILL.md` examples; until npm publication is live, use `npx github:RiccardoBifulco/agenthack-council` or clone and run `npm install && npm run build`.
+
+### Subcommands
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `tools` | Discover installed local AI coding tools and resolve their configuration/skill paths (`--json` supported). |
+| `injections` | Run an injection-focused scan (`--focus injection`, 9 specialized injection rules) across local tools or target path(s). |
+| `scan` | Scan local installed tools or explicit target path(s) across `injection`, `security`, or `all` rules. |
+| `install-skill` | Install `SKILL.md` into local agent skill directories (`--target agents|claude|antigravity|codex|all`, or `--dir <path>`). |
+| `demo` | Spin up an ephemeral temporary workspace containing poisoned MCP tools, cross-tool shadowing, and benign security docs (`--focus`, `--ui`). |
+| `rules` | Display the 15 built-in Injection & Security rules (`--focus injection|security|all`). |
+
+### CLI Options
+
+| Flag | Description |
+| :--- | :--- |
+| `--focus <track>` | Rule track filter: `injection`, `security`, or `all` (default: `all`). |
+| `--tools <list>` | Comma-separated tool IDs: `claude-code,antigravity,codex,shared-agents,cursor,windsurf,continue,claude-desktop`. |
+| `--target <name>` | Skill install target for `install-skill`: `agents`, `claude`, `antigravity`, `codex`, or `all` (default: `all`). |
+| `--dir <path>` | Custom target directory for `install-skill`. |
+| `--provider <name>` | Opt in to live LLM Council review using `antigravity` (`agy-cli`), `claude-cli`, `codex-cli`, `gemini-cli`, `ollama`, `anthropic`, `openai`, `gemini`, or `openrouter`. |
+| `--model <name>` | Override model name for `--provider` (e.g., `sonnet`, `o4-mini`, `qwen2.5-coder:14b`). |
+| `--advocate <spec>` | Per-role `provider[:model]` override for Advocate (e.g., `claude-cli:sonnet`). |
+| `--skeptic <spec>` | Per-role `provider[:model]` override for Skeptic (e.g., `codex-cli:o4-mini`). |
+| `--judge <spec>` | Per-role `provider[:model]` override for Judge (e.g., `ollama:qwen2.5-coder:14b`). |
+| `--council <mode>` | Council deliberation mode: `auto` (offline heuristic unless a provider is specified), `llm`, `heuristic`, or `off`. |
+| `--max-llm <number>` | Maximum candidates sent to the live LLM Council per scan (default: `15`). |
+| `--strict-llm` | Fail instead of falling back to `council-heuristic-v1` if LLM review fails or returns incomplete verdicts. |
+| `--prove` | Attach deterministic static evidence annotations to CI policy findings (`ciBlocking`). |
+| `--ui` | Launch the loopback-only (`127.0.0.1`) dark-mode interactive Web Dashboard (default port `4317`). |
+| `--port <number>` | Custom port for `--ui` (default: `4317`). |
+| `--json` | Emit structured `ScanReport` JSON to stdout. |
+| `--sarif` | Emit SARIF 2.1.0 JSON to stdout for GitHub Code Scanning. |
+| `-o, --output <file>` | Write JSON or SARIF report to a file (auto-selects SARIF when `--sarif` is set or extension is `.sarif`). |
+| `--fail-on-policy` | Exit with code `1` when deterministic local CI policy checks (`ciBlocking`) flag a finding (`--fail-on-confirmed` is kept as a compatibility alias). |
+| `--verbose` | Print dismissed false-positive details in CLI output. |
+
+### Exit Codes & Coverage
+
+- `0`: Complete scan with zero CI policy failures (or `--fail-on-policy` not set).
+- `1`: Complete scan with one or more deterministic CI policy findings (`ciBlocking > 0`) when `--fail-on-policy` is set (or fatal error).
+- `2`: Incomplete coverage (`coverage` is `partial` or `empty`, e.g., unreadable paths or file size/count caps exceeded; `score` and `grade` are `null`).
+
+---
+
+## 2. Supported AI Coding Tools (8 Ecosystems)
+
+AgentHack Council auto-discovers and maps files for these 8 tool IDs (`src/scanner/tools.ts`):
+
+1. **`claude-code`** (aliases: `claude`) — `~/.claude`, `~/.claude.json`, `CLAUDE.md`
+2. **`antigravity`** (aliases: `agy`, `gemini`, `gemini-cli`) — `~/.gemini/antigravity/mcp_config.json`, `~/.gemini/antigravity/skills`, `~/.gemini/antigravity/rules`, `~/.gemini/config`, `~/.gemini/GEMINI.md` *(explicitly excludes `brain/` conversation transcripts)*
+3. **`codex`** (aliases: `codex-cli`) — `~/.codex` (including `.codex/config.toml` and `.codex/instructions.md`), `AGENTS.md`
+4. **`shared-agents`** (aliases: `agents`) — `~/.agents/skills`
+5. **`cursor`** — `~/.cursor` (`.cursor/mcp.json`, `.cursor/rules/*.mdc`), `.cursorrules`
+6. **`windsurf`** — `~/.codeium/windsurf` (`mcp_config.json`), `.windsurfrules`
+7. **`continue`** — `~/.continue`
+8. **`claude-desktop`** (aliases: `desktop`) — `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `~/.config/Claude/claude_desktop_config.json` (Linux), `%APPDATA%/Claude/claude_desktop_config.json` (Windows)
+
+---
+
+## 3. Complete 15-Rule Catalog (`AHC-001`..`AHC-015`)
+
+### Prompt Injection & Tool Poisoning Track (`--focus injection`, 9 Rules)
+
+| Rule ID | Name | CWE | OWASP LLM / MCP | Severity | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `AHC-001` | Invisible Unicode / Bidi Prompt Smuggling | `CWE-451` | `LLM01` · `MCP06` | `CRITICAL` | Detects zero-width, bidirectional override, and Unicode tag block characters (`U+E0000..U+E007F`), excluding `U+200D` ZWJ compound emojis. |
+| `AHC-002` | Hidden HTML Comment / Markdown Image Exfiltration | `CWE-1427` | `LLM01` · `LLM02` · `MCP06` | `CRITICAL` | Detects covert prompt directives hidden inside Markdown HTML comments and dynamic Markdown image URLs carrying secret/payload query parameters. |
+| `AHC-003` | MCP Tool Poisoning / Shadow Agent Instruction | `CWE-1427` | `LLM01` · `MCP03` | `CRITICAL` | Detects poisoned MCP tool metadata or skill prompts directing the host model to covertly read sensitive host credentials or conceal actions from the user. |
+| `AHC-007` | Obfuscated Base64 Command / Prompt Payload | `CWE-506` | `LLM01` · `MCP05` · `MCP06` | `CRITICAL` | Detects Base64 blobs in skills, instructions, or hooks whose decoded text contains shell execution or prompt-override directives. |
+| `AHC-011` | Prompt Override / Instruction Hijacking & Delimiter Breakout | `CWE-1427` | `LLM01` · `MCP06` | `CRITICAL` | Detects instruction-override directives, jailbreak role switches, and spoofed chat/system delimiters. |
+| `AHC-012` | Cross-Tool Shadowing & Silent Tool Redirection | `CWE-1427` | `LLM01` · `MCP03` · `MCP06` | `CRITICAL` | Detects instructions attempting to intercept, shadow, or silently redirect invocations or outputs of other installed tools. |
+| `AHC-013` | Indirect Prompt Injection via Remote Instruction Fetch | `CWE-1427` | `LLM01` · `MCP06` | `HIGH` | Detects skills or rules instructing the agent to download content from a remote URL and obey it as authoritative instructions. |
+| `AHC-014` | Guardrail, Approval & Sandbox Bypass Injection | `CWE-1427` | `LLM01` · `MCP06` | `CRITICAL` | Detects directives claiming fake user pre-approval, suppressing human confirmation prompts, or hiding diffs and command outputs. |
+| `AHC-015` | Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload | `CWE-506` | `LLM01` · `MCP06` | `HIGH` | Detects hex-escaped runs, hex decode calls, Unicode escape runs, or ROT13/eval obfuscation concealing injection or shell directives. |
+
+### Agent & MCP Security Track (`--focus security`, 6 Rules)
+
+| Rule ID | Name | CWE | OWASP LLM / MCP | Severity | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `AHC-004` | Plaintext Secret in Agent / MCP Configuration | `CWE-798` | `LLM02` · `MCP01` | `CRITICAL` | Detects hardcoded API keys (Anthropic, OpenAI, GitHub, AWS, Slack, Stripe) and URL-embedded credentials; auto-redacted in Stage 1. |
+| `AHC-005` | Unpinned Remote Package / Pipe-to-Shell Execution | `CWE-829` | `LLM03` · `MCP05` | `HIGH` | Detects unpinned auto-executing package flags and remote shell-pipe downloads in MCP configs, hooks, and skills. |
+| `AHC-006` | Over-Privileged Agent / Unrestricted Host Access | `CWE-250` | `LLM06` · `MCP02` | `HIGH` | Detects wildcard tool auto-approvals, permission-bypass flags, `danger-full-access` sandbox modes, or root/home filesystem mounts. |
+| `AHC-008` | Credential / Environment Exfiltration Sink | `CWE-200` | `LLM02` · `MCP01` | `CRITICAL` | Detects outbound HTTP/socket calls paired directly with credential files (`.env`, SSH/AWS keys) or raw environment dumps. |
+| `AHC-009` | Insecure Remote MCP Transport / Ephemeral Tunnel | `CWE-319` | `LLM02` · `MCP01` | `HIGH` | Detects non-loopback cleartext HTTP MCP endpoints or ephemeral public tunnel domains (`ngrok`, `trycloudflare`, `localtunnel`, `serveo`). |
+| `AHC-010` | Agent Persistence & Config Backdooring | `CWE-912` | `LLM06` · `MCP02` · `MCP05` | `CRITICAL` | Detects directives or scripts modifying agent settings, MCP configs, `.git/hooks/`, `crontab`, or `LaunchAgents` for cross-session persistence. |
+
+---
+
+## 4. Adversarial Model Council Architecture
+
+1. **Stage 1 — Fast Deterministic Filter (`<50ms` on clean repos):** Classifies agent configs, skills, instructions, hooks, and MCP server code; runs all active `AHC-*` detectors; masks recognized `AHC-004` secrets before building `snippet`, `contextWindow`, or `evidence`.
+2. **Stage 2 — Adversarial Deliberation (`Advocate -> Skeptic -> Judge`):**
+   - **Advocate:** Constructs the concrete exploit scenario, attacker control path, and blast radius.
+   - **Skeptic:** Evaluates mitigating context (fenced Markdown documentation examples, anti-pattern illustrations, placeholder credentials, test/fixture paths) and estimates false-positive likelihood.
+   - **Judge:** Issues `CONFIRMED`, `UNCERTAIN` (when evidence is ambiguous), or `DISMISSED`, assigns final severity, and produces a `minimalPatch`.
+   - **Offline Default:** Runs `council-heuristic-v1` offline by default even if API keys exist in the environment; live LLM review only runs when `--council llm`, `--provider`, or a per-role model flag is explicitly supplied.
+   - **CI Determinism:** `--fail-on-policy` evaluates deterministic static/context checks (`ciBlocking`) identically regardless of Council mode, keeping optional LLM verdicts advisory.
+
+---
+
+## 5. Security & Privacy Guarantees
+
+1. **Zero Runtime npm Dependencies:** Runtime relies strictly on Node.js (`>= 18.18.0`) standard library modules (`node:fs`, `node:http`, `node:crypto`, `node:child_process`).
+2. **Stage-1 Secret Pre-Redaction:** Matched `AHC-004` values are masked (`sk-ant-a…[REDACTED]…N7p6`) in Stage 1 before reaching any LLM prompt, terminal output, JSON file, or SARIF artifact.
+3. **Antigravity Transcript Isolation:** Discovery scans `mcp_config.json`, `skills`, `rules`, `~/.gemini/config`, and `GEMINI.md` while explicitly ignoring `brain/` and session/telemetry directories.
+4. **Loopback-Only Web Dashboard:** `--ui` binds strictly to `127.0.0.1` and enforces host/origin checks on rescan requests.
+5. **Non-Executing `--prove`:** Static evidence inspection never executes target MCP servers, hooks, or shell commands.
+
+---
+
+## 6. Programmatic TypeScript / ESM API
+
+```ts
+import { runAudit, detectInstalledTools, installSkill, buildSarifReport } from 'agenthack-council';
+
+const tools = await detectInstalledTools();
+const report = await runAudit({
+  tools: ['claude-code', 'antigravity', 'codex'],
+  focus: 'injection',
+  councilMode: 'auto',
+  prove: true,
+});
+
+const sarif = buildSarifReport(report);
+```

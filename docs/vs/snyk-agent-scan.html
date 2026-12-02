@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentHack Council vs Snyk agent-scan (mcp-scan) — Honest Comparison</title>
+  <meta name="description" content="Technical comparison between AgentHack Council v2 and Snyk agent-scan (formerly Invariant mcp-scan): architecture, runtime dependencies, offline scanning, false-positive handling, and secret redaction.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/vs/snyk-agent-scan.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AgentHack Council vs Snyk agent-scan (mcp-scan)">
+  <meta property="og:description" content="Compare AgentHack Council v2 (Node.js, 0 dependencies, Advocate-Skeptic-Judge Council) against Snyk agent-scan (Python/uv, stdio MCP inspection, Snyk token cloud analysis).">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/vs/snyk-agent-scan.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="../guides/scan-claude-code-skills-for-prompt-injection.html">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a>
+      <span>/</span>
+      <span>vs Snyk agent-scan</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Side-by-Side Technical Comparison</div>
+      <h1>AgentHack Council v2 vs Snyk <code>agent-scan</code> (formerly <code>mcp-scan</code>)</h1>
+      <p class="lead">
+        Both <strong>AgentHack Council v2</strong> and <strong>Snyk <code>agent-scan</code></strong> (originally built by Invariant Labs as <code>mcp-scan</code>) audit local AI coding clients, MCP configurations, and agent skills for prompt injection, tool poisoning, and cross-tool shadowing. They differ sharply in runtime stack, offline guarantees, false-positive triage, and how they inspect MCP servers.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">Runtime: Node.js (0 deps) vs Python / uv</span>
+        <span class="badge badge-violet">Triage: 3-Agent Council vs Cloud / Heuristic</span>
+        <span class="badge badge-emerald">Price: $0 MIT Open Source</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">Feature &amp; Architecture Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>AgentHack Council v2</th>
+              <th>Snyk <code>agent-scan</code> (<code>mcp-scan</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Runtime &amp; Package</strong></td>
+              <td>Node.js (&gt;=18.18.0), ESM TypeScript, <code>npx github:RiccardoBifulco/agenthack-council</code></td>
+              <td>Python CLI (commonly invoked via <code>uvx snyk-agent-scan@latest</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Runtime Dependencies</strong></td>
+              <td><strong>0 runtime npm dependencies</strong> (Node standard library only)</td>
+              <td>Python package dependency tree managed by <code>uv</code> / <code>pip</code></td>
+            </tr>
+            <tr>
+              <td><strong>MCP Server Inspection Method</strong></td>
+              <td>Static inspection of <code>.mcp.json</code>, <code>mcp_config.json</code>, <code>config.toml</code>, and MCP server source code (<code>.ts</code>, <code>.js</code>, <code>.mjs</code>, <code>.py</code>, <code>.go</code>) without executing target servers</td>
+              <td>Connects to stdio MCP servers to pull live tool definitions/metadata, plus skill and config scanning</td>
+            </tr>
+            <tr>
+              <td><strong>Default Network / Cloud Behavior</strong></td>
+              <td><strong>Offline by default</strong>; static Stage 1 + <code>council-heuristic-v1</code> run locally with zero API tokens</td>
+              <td>Supports local checks, while cloud-backed analysis uses a Snyk API token (<code>SNYK_TOKEN</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>False-Positive Mitigation</strong></td>
+              <td>Full-file CommonMark fence tracking + adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> deliberation + <code>UNCERTAIN</code> verdict tier</td>
+              <td>Risk codes and toxic-flow correlation across untrusted inputs, private data access, and public sinks</td>
+            </tr>
+            <tr>
+              <td><strong>Secret Protection</strong></td>
+              <td>Stage-1 secret pre-redaction (<code>AHC-004</code>) masks tokens before LLM prompts, JSON, or SARIF output</td>
+              <td>Flags hardcoded credentials and sensitive file access in configs and skills</td>
+            </tr>
+            <tr>
+              <td><strong>Local Tool Auto-Discovery</strong></td>
+              <td>8 tools: Claude Code, Antigravity (<code>brain/</code> excluded), Codex, <code>~/.agents/skills</code>, Cursor, Windsurf, Continue, Claude Desktop</td>
+              <td>Claude Desktop/Code, Cursor, Windsurf, VS Code, Gemini CLI, and skill directories</td>
+            </tr>
+            <tr>
+              <td><strong>LLM Provider Flexibility</strong></td>
+              <td>Reuse local CLI logins (<code>claude-cli</code>, <code>antigravity</code>, <code>codex-cli</code>, <code>gemini-cli</code>), local <code>ollama</code>, or API keys; mix models per role</td>
+              <td>Snyk cloud inspection backend / configured analysis pipeline</td>
+            </tr>
+            <tr>
+              <td><strong>Installable Agent Skill</strong></td>
+              <td>Built-in <code>install-skill</code> command drops <code>SKILL.md</code> into local agent skill folders</td>
+              <td>CLI scanner and skill inspector workflow</td>
+            </tr>
+            <tr>
+              <td><strong>CI/CD &amp; Formats</strong></td>
+              <td><code>SARIF 2.1.0</code>, JSON, CLI, loopback web UI (<code>--ui</code>), deterministic <code>--fail-on-policy</code></td>
+              <td>JSON / CLI output for CI workflows and Snyk ecosystem integration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Which Tool Fits Your Workflow?</h2>
+      <div class="grid-2">
+        <article class="card card-accent-cyan">
+          <h3>When to Choose Snyk <code>agent-scan</code></h3>
+          <ul class="clean-list">
+            <li>You want a scanner that actively connects to configured stdio MCP servers to pull live runtime tool schemas and descriptions rather than auditing source and configs statically.</li>
+            <li>Your organization already standardizes on Snyk (<code>SNYK_TOKEN</code>) and Python/<code>uv</code> security tooling across developer laptops and CI.</li>
+            <li>You specifically want toxic-flow graph checks that correlate data sources, private data, and egress tools across a multi-server setup.</li>
+          </ul>
+        </article>
+        <article class="card card-accent-violet">
+          <h3>When to Choose AgentHack Council v2</h3>
+          <ul class="clean-list">
+            <li>You refuse to execute untrusted third-party MCP servers or install Python dependency trees just to audit a repository or skill folder.</li>
+            <li>You edit or audit dense <code>SKILL.md</code>, <code>CLAUDE.md</code>, or <code>AGENTS.md</code> files and need adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> triage plus an <code>UNCERTAIN</code> tier to stop markdown code-block false positives.</li>
+            <li>You want zero-API-key LLM review powered by your existing <code>claude-cli</code>, <code>antigravity</code>, <code>codex-cli</code>, or local <code>ollama</code> setup, with automatic Stage-1 secret pre-redaction.</li>
+            <li>You need native <code>SARIF 2.1.0</code> for GitHub Code Scanning and a <code>0</code>-dependency Node.js CLI.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="try-heading">
+      <h2 id="try-heading">Try AgentHack Council Side by Side</h2>
+      <p>
+        AgentHack Council never executes target MCP servers during inspection and works completely offline out of the box:
+      </p>
+      <pre><code># Discover your 8 supported local AI tool directories
+npx github:RiccardoBifulco/agenthack-council tools
+
+# Run injection-focused audit with static evidence annotations
+npx github:RiccardoBifulco/agenthack-council injections --prove
+
+# Audit a third-party MCP server repo before enabling it
+npx github:RiccardoBifulco/agenthack-council scan ./path/to/mcp-server --focus all --prove --sarif --output report.sarif</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="../">&larr; Back to AgentHack Council Overview</a></span>
+        <span><a href="./cisco-mcp-scanner.html">Next: vs Cisco mcp-scanner &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

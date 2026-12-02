@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentHack Council vs Aguara &amp; SkillGuard — Honest Comparison</title>
+  <meta name="description" content="Compare AgentHack Council v2 against Aguara and SkillGuard static scanners for AI agent skills, SKILL.md manifests, prompt injection, and MCP security.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/vs/aguara-and-skillguard.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AgentHack Council vs Aguara &amp; SkillGuard">
+  <meta property="og:description" content="How AgentHack Council's two-stage static + Adversarial Model Council compares with static-only skill scanners like Aguara and SkillGuard.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/vs/aguara-and-skillguard.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="../guides/scan-claude-code-skills-for-prompt-injection.html">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a>
+      <span>/</span>
+      <span>vs Aguara &amp; SkillGuard</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Static vs Hybrid Adversarial Triage</div>
+      <h1>AgentHack Council v2 vs <code>aguara</code> &amp; <code>skillguard</code></h1>
+      <p class="lead">
+        Open-source tools like <strong>Aguara</strong> (<code>garagon/aguara</code>) and the <strong>SkillGuard / SkillsGuard</strong> family focus on fast static auditing of AI agent skills (<code>SKILL.md</code>), prompt files, and MCP configurations before an agent runs them. <strong>AgentHack Council v2</strong> matches that sub-50ms offline Stage-1 scan while adding a full-file fence tracker, an adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> Council, and 8-tool local auto-discovery.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">Stage 1: &lt;50ms Static Rules</span>
+        <span class="badge badge-violet">Stage 2: Optional LLM or Heuristic Council</span>
+        <span class="badge badge-emerald">8 Local AI Coding Tools</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">Technical Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>AgentHack Council v2</th>
+              <th><code>aguara</code> (<code>garagon/aguara</code>)</th>
+              <th><code>skillguard</code> / <code>SkillsGuard</code> Family</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Core Approach</strong></td>
+              <td>Two-stage: 15 deterministic rules + Adversarial Model Council (heuristic offline or live cross-model LLM)</td>
+              <td>Static security engine for AI agents, supply-chain checks, and MCP config auditing</td>
+              <td>Static rule-pack / AST scanners tailored to third-party <code>SKILL.md</code> manifests and bundled scripts</td>
+            </tr>
+            <tr>
+              <td><strong>Markdown Anti-Pattern Handling</strong></td>
+              <td>Full-file CommonMark fence map + Skeptic mitigation + <code>UNCERTAIN</code> verdict tier</td>
+              <td>Rule-based pattern matching across files and agent settings</td>
+              <td>Static rule matching across skill markdown and scripts</td>
+            </tr>
+            <tr>
+              <td><strong>Local AI Client Discovery</strong></td>
+              <td>Built-in <code>tools</code> registry for 8 tools (Claude Code, Antigravity, Codex, <code>~/.agents/skills</code>, Cursor, Windsurf, Continue, Claude Desktop)</td>
+              <td>Repository and agent configuration scanning</td>
+              <td>Primarily targets skill directories or individual skill packages</td>
+            </tr>
+            <tr>
+              <td><strong>Antigravity Transcript Safety</strong></td>
+              <td>Targets <code>mcp_config.json</code>, <code>skills</code>, <code>rules</code>, and excludes <code>brain/</code> session transcripts</td>
+              <td>Path-based target selection</td>
+              <td>Skill-directory scoped</td>
+            </tr>
+            <tr>
+              <td><strong>Secret Pre-Redaction</strong></td>
+              <td>Masks <code>AHC-004</code> matches before Stage-2 prompts, JSON, or SARIF output</td>
+              <td>Reports findings directly from static scan</td>
+              <td>Reports findings directly from static scan</td>
+            </tr>
+            <tr>
+              <td><strong>Self-Contained Agent Skill</strong></td>
+              <td>Ships <code>SKILL.md</code> + <code>install-skill</code> command for Claude Code, Antigravity, Codex, and shared skills</td>
+              <td>CLI tool (and MCP/repo workflows depending on setup)</td>
+              <td>Several variants offer CLI / GitHub Action / MCP wrappers</td>
+            </tr>
+            <tr>
+              <td><strong>Interactive Triage &amp; Patches</strong></td>
+              <td>Loopback web UI (<code>--ui</code>) + Judge <code>minimalPatch</code> diffs + <code>SARIF 2.1.0</code></td>
+              <td>CLI / structured findings output</td>
+              <td>CLI / report output (some variants support GitHub Actions)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Choosing Between Purely Static Skill Scanners and AgentHack Council</h2>
+      <div class="grid-2">
+        <article class="card card-accent-cyan">
+          <h3>When to Choose <code>aguara</code> or <code>skillguard</code></h3>
+          <ul class="clean-list">
+            <li>You want a lightweight, single-stage static rule check strictly scoped to skill packages or supply-chain rules you already use.</li>
+            <li>Your workflow already relies on a specific SkillGuard rule pack mapped to your internal skill marketplace policy.</li>
+            <li>You never need secondary contextual deliberation on ambiguous <code>SKILL.md</code> documentation examples.</li>
+          </ul>
+        </article>
+        <article class="card card-accent-violet">
+          <h3>When to Choose AgentHack Council v2</h3>
+          <ul class="clean-list">
+            <li>You want fast offline Stage-1 scanning <em>and</em> the ability to escalate ambiguous findings to an adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> Council using existing CLI logins or local Ollama.</li>
+            <li>You audit your entire developer machine across Claude Code, Antigravity, Codex, Cursor, Windsurf, Continue, and Claude Desktop with one command.</li>
+            <li>You want zero runtime npm dependencies, automatic Stage-1 secret redaction, minimal remediation diffs, and native <code>SARIF 2.1.0</code> output.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="demo-heading">
+      <h2 id="demo-heading">Verify False-Positive Handling Yourself</h2>
+      <p>
+        Run the built-in demo workspace to watch AgentHack Council confirm active injections while dismissing benign anti-pattern documentation inside fenced Markdown blocks:
+      </p>
+      <pre><code># Ephemeral demo comparing active injections against benign docs
+npx github:RiccardoBifulco/agenthack-council demo --focus injection --ui</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="./cisco-mcp-scanner.html">&larr; vs Cisco mcp-scanner</a></span>
+        <span><a href="../alternatives/mcp-scan-alternatives.html">Next: Best mcp-scan Alternatives &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
