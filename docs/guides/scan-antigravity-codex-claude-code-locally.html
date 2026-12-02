@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Scan Antigravity, Codex, and Claude Code Configs Locally — AgentHack Council</title>
+  <meta name="description" content="Auto-discover and audit Antigravity, OpenAI Codex, Claude Code, Shared Agent Skills, Cursor, Windsurf, Continue, and Claude Desktop configs locally with AgentHack Council v2.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/guides/scan-antigravity-codex-claude-code-locally.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Scan Antigravity, Codex, and Claude Code Configs Locally">
+  <meta property="og:description" content="Discover and scan 8 local AI coding tool ecosystems safely (with Antigravity brain/ transcript isolation) using AgentHack Council v2.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/guides/scan-antigravity-codex-claude-code-locally.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="./scan-claude-code-skills-for-prompt-injection.html" aria-current="page">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span>Guides</span>
+      <span>/</span>
+      <span>Scan Antigravity, Codex &amp; Claude Code</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Multi-Tool Local Audit &middot; 8 Ecosystems</div>
+      <h1>How to Scan Antigravity, Codex, and Claude Code Configs Locally</h1>
+      <p class="lead">
+        To audit Google Antigravity, OpenAI Codex, Claude Code, and shared agent skills on your machine in a single pass, run <strong>AgentHack Council v2</strong> with <code>tools</code> followed by <code>injections --prove</code> or <code>scan --tools claude-code,antigravity,codex</code>. It automatically resolves each tool&rsquo;s config, skill, rule, and MCP paths while excluding private Antigravity conversation transcripts in <code>brain/</code>.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">8 Local Tool Registries</span>
+        <span class="badge badge-emerald">Transcript Isolation (brain/ excluded)</span>
+        <span class="badge badge-violet">Loopback Web UI (127.0.0.1:4317)</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="discovery-heading">
+      <h2 id="discovery-heading">Step 1: List Installed Tools &amp; Resolved Paths</h2>
+      <p>
+        Start by checking which of the 8 supported ecosystems exist on your workstation:
+      </p>
+      <pre><code>npx github:RiccardoBifulco/agenthack-council tools</code></pre>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flag ID</th>
+              <th>Tool</th>
+              <th>Inspected Local Paths</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>claude-code</code></td>
+              <td>Claude Code</td>
+              <td><code>~/.claude</code>, <code>~/.claude.json</code></td>
+            </tr>
+            <tr>
+              <td><code>antigravity</code></td>
+              <td>Google Antigravity</td>
+              <td><code>~/.gemini/antigravity/mcp_config.json</code>, <code>skills</code>, <code>rules</code>, <code>~/.gemini/config</code>, <code>~/.gemini/GEMINI.md</code></td>
+            </tr>
+            <tr>
+              <td><code>codex</code></td>
+              <td>OpenAI Codex</td>
+              <td><code>~/.codex</code> (including <code>config.toml</code> and <code>instructions.md</code>)</td>
+            </tr>
+            <tr>
+              <td><code>shared-agents</code></td>
+              <td>Shared Agent Skills</td>
+              <td><code>~/.agents/skills</code></td>
+            </tr>
+            <tr>
+              <td><code>cursor</code></td>
+              <td>Cursor</td>
+              <td><code>~/.cursor</code></td>
+            </tr>
+            <tr>
+              <td><code>windsurf</code></td>
+              <td>Windsurf</td>
+              <td><code>~/.codeium/windsurf</code></td>
+            </tr>
+            <tr>
+              <td><code>continue</code></td>
+              <td>Continue</td>
+              <td><code>~/.continue</code></td>
+            </tr>
+            <tr>
+              <td><code>claude-desktop</code></td>
+              <td>Claude Desktop</td>
+              <td>macOS, Linux, and Windows AppData <code>claude_desktop_config.json</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="scan-heading">
+      <h2 id="scan-heading">Step 2: Scan Targeted Tools or All Detected Tools</h2>
+      <pre><code># Scan all detected local AI tools for prompt injections &amp; tool poisoning
+npx github:RiccardoBifulco/agenthack-council injections --prove
+
+# Focus specifically on Claude Code, Antigravity, and Codex with the interactive dashboard
+npx github:RiccardoBifulco/agenthack-council scan --tools claude-code,antigravity,codex --focus injection --prove --ui
+
+# Full security + injection posture audit across all local tools (rules AHC-001 through AHC-015)
+npx github:RiccardoBifulco/agenthack-council scan --focus all --prove --json</code></pre>
+    </section>
+
+    <section aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Step 3: Transcript Isolation &amp; Skill Installation</h2>
+      <p>
+        AgentHack Council explicitly avoids scanning <code>~/.gemini/antigravity/brain/</code>, <code>sessions</code>, <code>shell-snapshots</code>, <code>file-history</code>, and <code>telemetry</code> directories so personal chat logs are not treated as skill or config files.
+      </p>
+      <p>
+        To equip all four primary skill directories (<code>~/.agents/skills</code>, <code>~/.claude/skills</code>, <code>~/.gemini/config/skills</code>, and <code>~/.codex/skills</code>) with the AgentHack Council skill in one step:
+      </p>
+      <pre><code>npx github:RiccardoBifulco/agenthack-council install-skill --target all</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="./audit-mcp-servers-without-leaking-secrets.html">&larr; Audit MCP Without Leaking Secrets</a></span>
+        <span><a href="../">Back to Overview &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

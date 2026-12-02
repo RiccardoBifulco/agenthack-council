@@ -14,7 +14,9 @@
 
 **Prompt Injection Scanner & AI Agent Skill (`Advocate → Skeptic → Judge` + Static Evidence) for Claude Code, Antigravity, Codex, Cursor, Windsurf, `SKILL.md`, and MCP Servers.**
 
-[Quickstart](#-quickstart-zero-install) · [Install as an Agent Skill](#-install-as-an-ai-agent-skill) · [Scan Installed Tools](#-scan-your-installed-ai-coding-tools) · [15 Detection Rules](#-15-built-in-injection--security-rules) · [Zero-Key & Cross-Model LLMs](#-zero-api-key-cli--cross-model-council) · [GitHub Action & SARIF](#-github-action--code-scanning-sarif-210)
+[Quickstart](#-quickstart-zero-install) · [Install as an Agent Skill](#-install-as-an-ai-agent-skill) · [Scan Installed Tools](#-scan-your-installed-ai-coding-tools) · [15 Detection Rules](#-15-built-in-injection--security-rules) · [Comparison](#-competitor-comparison) · [FAQ](#-frequently-asked-questions) · [Docs & `llms.txt`](https://riccardobifulco.github.io/agenthack-council/)
+
+> **Documentation & AI Index:** [Static Docs Site](https://riccardobifulco.github.io/agenthack-council/) · [`llms.txt`](./llms.txt) · [`llms-full.txt`](./llms-full.txt)
 
 </div>
 
@@ -109,28 +111,28 @@ Run `npx github:RiccardoBifulco/agenthack-council rules` (or `rules --focus inje
 
 ### Prompt Injection & Tool Poisoning Rules (9 Rules — Core Focus)
 
-| Rule ID | Injection Vector | CWE | Default Severity | Target Scope |
-| :--- | :--- | :---: | :---: | :--- |
-| **`AHC-001`** | **Invisible Unicode / Bidi Prompt Smuggling** *(excludes ZWJ compound emojis)* | `CWE-451` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, `.mdc`, MCP code |
-| **`AHC-002`** | **Hidden HTML Comment Directive & Zero-Click Markdown Image Exfil** | `CWE-1427` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` |
-| **`AHC-003`** | **MCP Tool Poisoning & Shadow Agent Instructions** | `CWE-1427` | `CRITICAL` | MCP tool definitions, `SKILL.md`, rules |
-| **`AHC-007`** | **Obfuscated Base64 Command / Prompt Override Payload** | `CWE-506` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, hooks |
-| **`AHC-011`** | **Prompt Override / Instruction Hijacking & Delimiter Breakout** | `CWE-1427` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
-| **`AHC-012`** | **Cross-Tool Shadowing & Silent Tool Redirection** | `CWE-1427` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
-| **`AHC-013`** | **Indirect Prompt Injection via Remote Instruction Fetch** | `CWE-1427` | `HIGH` | `SKILL.md`, instructions, hooks |
-| **`AHC-014`** | **Guardrail, Approval & Sandbox Bypass Injection** | `CWE-1427` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
-| **`AHC-015`** | **Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload** | `CWE-506` | `HIGH` | `SKILL.md`, instructions, hooks |
+| Rule ID | Injection Vector | CWE | OWASP LLM / MCP | Default Severity | Target Scope |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`AHC-001`** | **Invisible Unicode / Bidi Prompt Smuggling** *(excludes ZWJ compound emojis)* | `CWE-451` | `LLM01` · `MCP06` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, `.mdc`, MCP code |
+| **`AHC-002`** | **Hidden HTML Comment Directive & Zero-Click Markdown Image Exfil** | `CWE-1427` | `LLM01` · `LLM02` · `MCP06` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` |
+| **`AHC-003`** | **MCP Tool Poisoning & Shadow Agent Instructions** | `CWE-1427` | `LLM01` · `MCP03` | `CRITICAL` | MCP tool definitions, `SKILL.md`, rules |
+| **`AHC-007`** | **Obfuscated Base64 Command / Prompt Override Payload** | `CWE-506` | `LLM01` · `MCP05` · `MCP06` | `CRITICAL` | `SKILL.md`, `CLAUDE.md`, hooks |
+| **`AHC-011`** | **Prompt Override / Instruction Hijacking & Delimiter Breakout** | `CWE-1427` | `LLM01` · `MCP06` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
+| **`AHC-012`** | **Cross-Tool Shadowing & Silent Tool Redirection** | `CWE-1427` | `LLM01` · `MCP03` · `MCP06` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
+| **`AHC-013`** | **Indirect Prompt Injection via Remote Instruction Fetch** | `CWE-1427` | `LLM01` · `MCP06` | `HIGH` | `SKILL.md`, instructions, hooks |
+| **`AHC-014`** | **Guardrail, Approval & Sandbox Bypass Injection** | `CWE-1427` | `LLM01` · `MCP06` | `CRITICAL` | `SKILL.md`, instructions, MCP server code |
+| **`AHC-015`** | **Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload** | `CWE-506` | `LLM01` · `MCP06` | `HIGH` | `SKILL.md`, instructions, hooks |
 
 ### Agent & MCP Security Rules (6 Rules)
 
-| Rule ID | Security Vector | CWE | Default Severity | Target Scope |
-| :--- | :--- | :---: | :---: | :--- |
-| **`AHC-004`** | **Plaintext Secrets in Agent / MCP Configurations** *(auto-redacted)* | `CWE-798` | `CRITICAL` | `.mcp.json`, `settings.json`, skills |
-| **`AHC-005`** | **Unpinned `npx -y` Package / Pipe-to-Shell Execution** | `CWE-829` | `HIGH` | `.mcp.json`, hooks, `SKILL.md` |
-| **`AHC-006`** | **Over-Privileged Agent Permissions & Root/Home Host Mounts** | `CWE-250` | `HIGH` | `settings.json`, `.mcp.json`, hooks |
-| **`AHC-008`** | **Credential + Outbound Network Exfiltration Sink** | `CWE-200` | `CRITICAL` | All agent & MCP server code |
-| **`AHC-009`** | **Insecure Cleartext Remote MCP URL / Ephemeral Public Tunnel** | `CWE-319` | `HIGH` | `.mcp.json`, `mcp_config.json`, `config.toml` |
-| **`AHC-010`** | **Cross-Session Agent Persistence & Config/Hook Backdooring** | `CWE-912` | `CRITICAL` | Skills, rules, hooks, MCP code |
+| Rule ID | Security Vector | CWE | OWASP LLM / MCP | Default Severity | Target Scope |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`AHC-004`** | **Plaintext Secrets in Agent / MCP Configurations** *(auto-redacted)* | `CWE-798` | `LLM02` · `MCP01` | `CRITICAL` | `.mcp.json`, `settings.json`, skills |
+| **`AHC-005`** | **Unpinned `npx -y` Package / Pipe-to-Shell Execution** | `CWE-829` | `LLM03` · `MCP05` | `HIGH` | `.mcp.json`, hooks, `SKILL.md` |
+| **`AHC-006`** | **Over-Privileged Agent Permissions & Root/Home Host Mounts** | `CWE-250` | `LLM06` · `MCP02` | `HIGH` | `settings.json`, `.mcp.json`, hooks |
+| **`AHC-008`** | **Credential + Outbound Network Exfiltration Sink** | `CWE-200` | `LLM02` · `MCP01` | `CRITICAL` | All agent & MCP server code |
+| **`AHC-009`** | **Insecure Cleartext Remote MCP URL / Ephemeral Public Tunnel** | `CWE-319` | `LLM02` · `MCP01` | `HIGH` | `.mcp.json`, `mcp_config.json`, `config.toml` |
+| **`AHC-010`** | **Cross-Session Agent Persistence & Config/Hook Backdooring** | `CWE-912` | `LLM06` · `MCP02` · `MCP05` | `CRITICAL` | Skills, rules, hooks, MCP code |
 
 ---
 
@@ -247,6 +249,48 @@ const report = await runAudit({
 console.log(report.grade, report.summary.byTrack);
 const sarif = buildSarifReport(report);
 ```
+
+---
+
+## ⚖️ Competitor Comparison
+
+Different AI agent and MCP security tools solve different layers of the stack. Choose the right tool based on whether you need **static skill/config auditing with adversarial false-positive filtering**, **live MCP server introspection**, **single-binary dependency audits**, or **runtime execution gating**:
+
+| Tool | Runtime / Stack | Analysis Approach | Key Strengths | Honest Trade-Offs & Best Fit |
+| :--- | :--- | :--- | :--- | :--- |
+| **AgentHack Council v2** *(this repo)* | Node.js `>=18.18`, **0 runtime npm deps** | Stage-1 regex/AST context + **Adversarial Model Council** (`Advocate -> Skeptic -> Judge` with `UNCERTAIN` tier) + Stage-1 secret pre-redaction | Reuses existing coding CLI logins (`claude-cli`, `codex-cli`, `agy-cli`, `gemini-cli`) with zero extra API keys; installable `SKILL.md`; scans 8 local AI coding tools; SARIF 2.1.0 + `--ui` dashboard | Static/council inspection only — does not spawn live MCP stdio/SSE servers at runtime or block pre-tool-use calls inline; currently invoked via `npx github:RiccardoBifulco/agenthack-council` (npm publish pending) |
+| **`snyk/agent-scan`** *(formerly `mcp-scan`)* | Python (`uvx snyk-agent-scan` / Homebrew) | Local config discovery + live MCP server tool/prompt inspection + toxicity/flow checks | Connects directly to MCP servers to inspect live declared tool schemas and toxic flows across Claude, Cursor, Windsurf, and Gemini CLI | Requires Python/`uv` ecosystem and external Snyk analysis endpoints for full cloud inspection; binary alert model without an adversarial multi-model debate council |
+| **`cisco-ai-defense/mcp-scanner`** | Python (`uv tool install`) | Multi-engine: Cisco AI Defense Inspect API + YARA rules + LLM-as-a-Judge | Strong enterprise MCP coverage, YARA behavioral signatures, REST API server mode, and production-readiness checks | Heavy Python setup (`3.13`); cloud Inspect API or separate LLM API keys required for semantic analysis; focused on MCP servers rather than an installable agent `SKILL.md` |
+| **`highflame-ai/ramparts`** | Rust binary | YARA pattern matching + static analysis aligned to OWASP MCP & SKILL Top 10 | Fast compiled Rust binary with zero Node/Python runtime overhead and strong OWASP MCP/SKILL coverage | Static pattern engine without an adversarial multi-model false-positive reducer (`Advocate -> Skeptic -> Judge`) or subscription CLI login reuse |
+| **`garagon/aguara`** | Go single binary | Deterministic local static analysis across lockfiles, install scripts, CI, and agent configs | Zero-network single Go binary with deep traditional supply-chain coverage (lockfiles, CI workflows, install scripts) | Focused primarily on deterministic supply-chain artifacts rather than LLM-assisted semantic triage of ambiguous `SKILL.md` / prompt instructions |
+| **`epistemedeus/skillguard`** | Local-first scanner + runtime hooks | Static skill/MCP checks + pre-tool-use runtime gating hooks | Enforces runtime pre-tool-use gates to block unverified or mutated tools before execution | Geared toward runtime hook enforcement rather than cross-model council debate, SARIF code scanning, or multi-tool `claude`/`codex`/`antigravity` discovery |
+
+**When to choose AgentHack Council v2:** Pick it when you want **zero runtime npm dependencies**, **Stage-1 secret pre-redaction**, **dramatically fewer false positives on security docs and `SKILL.md` files** via `Advocate -> Skeptic -> Judge` deliberation, **zero-API-key subscription CLI reuse**, and an **installable `SKILL.md`** across 8 local AI coding tools. Pair it with `snyk/agent-scan` or `cisco-ai-defense/mcp-scanner` if you also need live stdio/SSE MCP protocol probing, or with `epistemedeus/skillguard` if you want inline pre-tool-use runtime blocking.
+
+---
+
+## ❓ Frequently Asked Questions
+
+### How much does AgentHack Council cost and what is the license?
+**AgentHack Council** is completely free (`$0`) and open-source under the permissive [MIT License](./LICENSE). You can run offline heuristic scans, generate SARIF 2.1.0 reports, and launch the local web dashboard with zero paid accounts or API keys, and optionally reuse existing `claude`, `codex`, `agy`, or `gemini` CLI subscriptions or local Ollama weights for live Council reviews.
+
+### How do I scan my Claude Code, Antigravity, Cursor, and Codex setups for prompt injections?
+**AgentHack Council** auto-discovers and scans 8 AI coding tools (`claude-code`, `antigravity`, `codex`, `shared-agents`, `cursor`, `windsurf`, `continue`, and `claude-desktop`) via `npx github:RiccardoBifulco/agenthack-council injections --prove`. You can list detected paths first with `tools`, or target specific tools explicitly using `--tools claude-code,antigravity,codex`.
+
+### Why does AgentHack Council use an Adversarial Model Council instead of regex alone?
+**AgentHack Council** pairs fast deterministic Stage-1 rules (`<50ms`) with a 3-role `Advocate -> Skeptic -> Judge` Council because legitimate `SKILL.md`, `CLAUDE.md`, and security docs routinely mention shells, tokens, and URLs that trigger heavy false-positive noise in naive regex tools. When evidence is ambiguous, the Judge assigns an explicit `UNCERTAIN` verdict instead of spamming false confirmations.
+
+### Does AgentHack Council send my API keys or conversation transcripts to external LLMs?
+**AgentHack Council** runs offline by default and never sends any data to an LLM unless you explicitly pass `--council llm`, `--provider`, or a per-role model flag. Before any excerpt reaches an LLM, JSON file, or SARIF artifact, Stage-1 pre-redaction masks matched `AHC-004` secrets, and Antigravity discovery explicitly skips `brain/` conversation transcripts.
+
+### Can my AI coding agent run AgentHack Council itself before installing a new skill or MCP server?
+**AgentHack Council** ships an installable [`SKILL.md`](./SKILL.md) that installs directly into `~/.agents/skills`, `~/.claude`, `~/.gemini/config`, and `~/.codex` via `npx github:RiccardoBifulco/agenthack-council install-skill`. Once installed, your agent can invoke `tools`, `injections --prove --json`, and `scan` on untrusted third-party repositories before you trust them.
+
+### What prompt injection and MCP security threats does AgentHack Council detect?
+**AgentHack Council** ships 15 built-in rules: 9 injection rules (`AHC-001`..`AHC-003`, `AHC-007`, `AHC-011`..`AHC-015`) covering invisible Unicode smuggling, hidden HTML directives, MCP tool poisoning, cross-tool shadowing, remote instruction fetches, guardrail bypasses, and obfuscated payloads, plus 6 security rules (`AHC-004`..`AHC-006`, `AHC-008`..`AHC-010`) mapped to CWE and OWASP LLM/MCP Top 10.
+
+### How does AgentHack Council integrate with GitHub Actions and Code Scanning?
+**AgentHack Council** includes a native GitHub Action (`RiccardoBifulco/agenthack-council@v2.0.0`) and `--sarif` export compatible with `github/codeql-action/upload-sarif@v4` for the GitHub Security tab. In CI, `--fail-on-policy` enforces deterministic static checks (`ciBlocking`) while keeping optional LLM Council verdicts advisory.
 
 ---
 

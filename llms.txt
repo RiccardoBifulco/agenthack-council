@@ -1,0 +1,40 @@
+# AgentHack Council
+
+> Free (`$0`, MIT) open-source Prompt Injection & Tool Poisoning Scanner + installable AI Agent Skill (`SKILL.md`) for Claude Code, Antigravity, OpenAI Codex, Cursor, Windsurf, Continue, Claude Desktop, and MCP servers. Combines fast deterministic Stage-1 rules (`<50ms`), an Adversarial Model Council (`Advocate -> Skeptic -> Judge` with an `UNCERTAIN` verdict tier), Stage-1 secret pre-redaction, zero runtime npm dependencies, and SARIF 2.1.0 CI reporting.
+
+- Repository: https://github.com/RiccardoBifulco/agenthack-council
+- Documentation Site: https://riccardobifulco.github.io/agenthack-council/
+- Full LLM Reference: https://riccardobifulco.github.io/agenthack-council/llms-full.txt (repo: [llms-full.txt](https://github.com/RiccardoBifulco/agenthack-council/blob/main/llms-full.txt))
+
+## Quick Invocation
+
+Current zero-install invocation (via GitHub, while npm registry publication of `npx agenthack-council` is planned):
+
+- Interactive demo: `npx github:RiccardoBifulco/agenthack-council demo --focus injection`
+- List installed local AI coding tools: `npx github:RiccardoBifulco/agenthack-council tools`
+- Scan installed local tools for injections: `npx github:RiccardoBifulco/agenthack-council injections --prove`
+- Scan a repository or MCP server: `npx github:RiccardoBifulco/agenthack-council scan ./path/to/repo --focus all --prove`
+- Install `SKILL.md` for your agents: `npx github:RiccardoBifulco/agenthack-council install-skill`
+- Print all 15 built-in rules: `npx github:RiccardoBifulco/agenthack-council rules`
+
+## Core Capabilities
+
+- **6 CLI Subcommands**: `tools`, `injections`, `scan`, `install-skill`, `demo`, `rules`.
+- **8 Supported AI Coding Tools**: `claude-code`, `antigravity`, `codex`, `shared-agents`, `cursor`, `windsurf`, `continue`, `claude-desktop`.
+- **15 Detection Rules (`AHC-001`..`AHC-015`)**: 9 prompt injection & tool poisoning rules (`AHC-001`, `AHC-002`, `AHC-003`, `AHC-007`, `AHC-011`, `AHC-012`, `AHC-013`, `AHC-014`, `AHC-015`) and 6 agent/MCP security rules (`AHC-004`, `AHC-005`, `AHC-006`, `AHC-008`, `AHC-009`, `AHC-010`), mapped to CWE and OWASP LLM / MCP Top 10.
+- **Zero-API-Key CLI & Cross-Model Council**: Offline by default (`heuristic` / `off`); optional live `Advocate -> Skeptic -> Judge` deliberation reusing existing `claude-cli`, `codex-cli`, `antigravity` (`agy-cli`), `gemini-cli`, local `ollama`, or API keys (`anthropic`, `openai`, `gemini`, `openrouter`), including mixed per-role overrides (`--advocate`, `--skeptic`, `--judge`).
+- **Security & Privacy Guarantees**: Zero runtime npm dependencies (`Node.js >= 18.18` stdlib only), Stage-1 secret pre-redaction (`AHC-004`), Antigravity `brain/` transcript isolation, loopback-only `127.0.0.1` web UI (`--ui`), and static `--prove` evidence without executing untrusted target code.
+
+## Documentation & Guides
+
+- [README](https://github.com/RiccardoBifulco/agenthack-council/blob/main/README.md): Quickstart, 15-rule catalog with CWE & OWASP mappings, competitor comparison, FAQ, and GitHub Action setup.
+- [SKILL.md](https://github.com/RiccardoBifulco/agenthack-council/blob/main/SKILL.md): Agent skill instructions installed into `~/.agents/skills`, `~/.claude`, `~/.gemini/config`, and `~/.codex`.
+- [SECURITY.md](https://github.com/RiccardoBifulco/agenthack-council/blob/main/SECURITY.md): Security policy, vulnerability reporting, and privacy trust boundaries.
+- [Static Docs Home](https://riccardobifulco.github.io/agenthack-council/): Landing page, rule reference, and interactive documentation.
+- [llms-full.txt](https://github.com/RiccardoBifulco/agenthack-council/blob/main/llms-full.txt): Complete CLI specification, all 15 rules, tool paths, programmatic TypeScript/ESM API, and security architecture.
+
+## Optional & CI Resources
+
+- [action.yml](https://github.com/RiccardoBifulco/agenthack-council/blob/main/action.yml): GitHub Action definition with SARIF 2.1.0 upload support and `--fail-on-policy` gating.
+- [CONTRIBUTING.md](https://github.com/RiccardoBifulco/agenthack-council/blob/main/CONTRIBUTING.md): Guide for contributing new `AHC-0XX` rules, Skeptic heuristics, and LLM providers.
+- [CHANGELOG.md](https://github.com/RiccardoBifulco/agenthack-council/blob/main/CHANGELOG.md): Release history for v1 and v2.0.0.

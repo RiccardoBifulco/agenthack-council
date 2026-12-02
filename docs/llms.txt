@@ -1,0 +1,74 @@
+# AgentHack Council v2 — Documentation & Machine-Readable Reference
+
+> Open-source (MIT, $0) Prompt Injection Scanner & AI Agent Skill for Claude Code, Antigravity, OpenAI Codex, Shared Agent Skills, Cursor, Windsurf, Continue, Claude Desktop, and MCP Servers.
+
+- Canonical Site: https://riccardobifulco.github.io/agenthack-council/
+- Source Repository: https://github.com/RiccardoBifulco/agenthack-council
+- Package Name: `agenthack-council` (v2.0.0, Node.js >=18.18.0, 0 runtime npm dependencies)
+- Zero-Install Invocation: `npx github:RiccardoBifulco/agenthack-council <command>`
+
+## Overview & Core Architecture
+
+AgentHack Council v2 combines a sub-50ms deterministic Stage-1 static scanner (15 rules: 9 injection rules + 6 security rules) with a Stage-2 Adversarial Model Council (`Advocate -> Skeptic -> Judge`) and static evidence inspection (`--prove`).
+
+Key technical properties:
+- **Zero runtime npm dependencies**: Pure Node.js standard library modules (`node:fs`, `node:http`, `node:crypto`, `node:child_process`).
+- **Offline by default**: Stage-1 and heuristic council run completely offline with zero API calls unless `--council llm`, `--provider`, or a per-role model override (`--advocate`, `--skeptic`, `--judge`) is explicitly specified.
+- **Stage-1 Secret Pre-Redaction**: Hardcoded credentials matched by `AHC-004` are masked (`prefix...[REDACTED]...suffix`) in `snippet`, `contextWindow`, and `evidence` before any Stage-2 LLM prompt, JSON report, or SARIF file is constructed.
+- **False-Positive Resistance**: Markdown code-fence tracking (`computeMarkdownFenceMap`) and adversarial `Skeptic` deliberation separate documentation anti-patterns, test fixtures, and placeholder credentials from live active threats, with an explicit `UNCERTAIN` verdict tier when evidence is ambiguous.
+- **Zero-Key CLI Reuse & Cross-Model Council**: Reuse existing local logins (`claude-cli`, `antigravity`, `codex-cli`, `gemini-cli`) or local `ollama` weights, or mix models across `Advocate`, `Skeptic`, and `Judge`.
+- **SARIF 2.1.0 & Loopback Dashboard**: Outputs `SARIF 2.1.0` for GitHub Code Scanning (`--sarif`) and serves a local loopback-only (`127.0.0.1:4317`) web dashboard (`--ui`).
+
+## Primary Documentation Pages
+
+- [Home & Full Reference](https://riccardobifulco.github.io/agenthack-council/)
+- [AgentHack Council vs Snyk agent-scan (mcp-scan)](https://riccardobifulco.github.io/agenthack-council/vs/snyk-agent-scan.html)
+- [AgentHack Council vs Cisco AI Defense mcp-scanner](https://riccardobifulco.github.io/agenthack-council/vs/cisco-mcp-scanner.html)
+- [AgentHack Council vs Aguara & SkillGuard](https://riccardobifulco.github.io/agenthack-council/vs/aguara-and-skillguard.html)
+- [Best Open-Source Alternatives to mcp-scan in 2026](https://riccardobifulco.github.io/agenthack-council/alternatives/mcp-scan-alternatives.html)
+- [How to Scan Claude Code Skills for Prompt Injection](https://riccardobifulco.github.io/agenthack-council/guides/scan-claude-code-skills-for-prompt-injection.html)
+- [How to Stop False Positives When Scanning SKILL.md](https://riccardobifulco.github.io/agenthack-council/guides/stop-false-positives-scanning-skill-md.html)
+- [How to Audit MCP Servers Without Leaking Secrets](https://riccardobifulco.github.io/agenthack-council/guides/audit-mcp-servers-without-leaking-secrets.html)
+- [How to Scan Antigravity, Codex, and Claude Code Configs Locally](https://riccardobifulco.github.io/agenthack-council/guides/scan-antigravity-codex-claude-code-locally.html)
+
+## CLI Commands
+
+- `npx github:RiccardoBifulco/agenthack-council demo --focus injection` — Run ephemeral demo workspace with real injections and benign docs.
+- `npx github:RiccardoBifulco/agenthack-council install-skill` — Install `SKILL.md` into `~/.agents/skills`, `~/.claude/skills`, `~/.gemini/config/skills`, and `~/.codex/skills` (or `--target agents|claude|antigravity|codex|all`).
+- `npx github:RiccardoBifulco/agenthack-council tools` — Discover installed local AI coding tools and resolved paths.
+- `npx github:RiccardoBifulco/agenthack-council injections --prove` — Run an injection-focused scan across detected local tools with static evidence annotations.
+- `npx github:RiccardoBifulco/agenthack-council scan --tools claude-code,antigravity,codex --focus injection --prove --ui` — Targeted multi-tool scan with local web UI.
+- `npx github:RiccardoBifulco/agenthack-council scan ./path/to/repo --focus all --sarif --output report.sarif --fail-on-policy` — Full CI/CD audit with SARIF 2.1.0 output.
+- `npx github:RiccardoBifulco/agenthack-council rules` — Print all 15 built-in detection rules.
+
+## Supported Local AI Tools (8 Ecosystems)
+
+1. `claude-code`: `~/.claude`, `~/.claude.json`
+2. `antigravity`: `~/.gemini/antigravity/mcp_config.json`, `skills`, `rules`, `~/.gemini/config`, `~/.gemini/GEMINI.md` (excludes `brain/` conversation transcripts)
+3. `codex`: `~/.codex` (`config.toml`, `instructions.md`, `skills`)
+4. `shared-agents`: `~/.agents/skills`
+5. `cursor`: `~/.cursor`
+6. `windsurf`: `~/.codeium/windsurf`
+7. `continue`: `~/.continue`
+8. `claude-desktop`: `claude_desktop_config.json` (macOS, Linux, Windows AppData paths)
+
+## 15 Detection Rules (9 Injection + 6 Security)
+
+### Injection Track (`--focus injection`)
+- `AHC-001` (Critical, `CWE-451`, OWASP `LLM01`): Invisible Unicode / Bidi Prompt Smuggling (excludes ZWJ compound emojis)
+- `AHC-002` (Critical, `CWE-1427`, OWASP `LLM01` / `LLM02`): Hidden HTML Comment Directive & Markdown Image Exfiltration
+- `AHC-003` (Critical, `CWE-1427`, OWASP `LLM01` / OWASP MCP Tool Poisoning): MCP Tool Poisoning & Shadow Agent Instructions
+- `AHC-007` (Critical, `CWE-506`, OWASP `LLM01`): Obfuscated Base64 Command / Prompt Payload
+- `AHC-011` (Critical, `CWE-1427`, OWASP `LLM01`): Prompt Override / Instruction Hijacking & Delimiter Breakout
+- `AHC-012` (Critical, `CWE-1427`, OWASP `LLM01` / OWASP MCP Tool Shadowing): Cross-Tool Shadowing & Silent Tool Redirection
+- `AHC-013` (High, `CWE-1427`, OWASP `LLM01`): Indirect Prompt Injection via Remote Instruction Fetch
+- `AHC-014` (Critical, `CWE-1427`, OWASP `LLM01` / `LLM06`): Guardrail, Approval & Sandbox Bypass Injection
+- `AHC-015` (High, `CWE-506`, OWASP `LLM01`): Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload
+
+### Security Track (`--focus security`)
+- `AHC-004` (Critical, `CWE-798`, OWASP `LLM02`): Plaintext Secret in Agent / MCP Configuration (auto-redacted in Stage 1)
+- `AHC-005` (High, `CWE-829`, OWASP `LLM03`): Unpinned Remote Package / Pipe-to-Shell Execution
+- `AHC-006` (High, `CWE-250`, OWASP `LLM06`): Over-Privileged Agent / Unrestricted Host Access
+- `AHC-008` (Critical, `CWE-200`, OWASP `LLM02`): Credential / Environment Exfiltration Sink
+- `AHC-009` (High, `CWE-319`, OWASP MCP Transport Security): Insecure Remote MCP Transport / Ephemeral Tunnel
+- `AHC-010` (Critical, `CWE-912`, OWASP `LLM06`): Agent Persistence & Config Backdooring

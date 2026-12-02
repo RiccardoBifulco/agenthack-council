@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Scan Claude Code Skills for Prompt Injection — AgentHack Council</title>
+  <meta name="description" content="Step-by-step guide to scanning Claude Code ~/.claude skills, CLAUDE.md, hooks, and .mcp.json files for prompt injection and tool poisoning using AgentHack Council v2.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/guides/scan-claude-code-skills-for-prompt-injection.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Scan Claude Code Skills for Prompt Injection">
+  <meta property="og:description" content="Audit ~/.claude, ~/.claude.json, CLAUDE.md, and SKILL.md files offline with AgentHack Council v2.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/guides/scan-claude-code-skills-for-prompt-injection.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="./scan-claude-code-skills-for-prompt-injection.html" aria-current="page">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span>Guides</span>
+      <span>/</span>
+      <span>Scan Claude Code Skills</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Step-by-Step Guide &middot; Claude Code</div>
+      <h1>How to Scan Claude Code Skills for Prompt Injection</h1>
+      <p class="lead">
+        To scan Claude Code skills, <code>CLAUDE.md</code> instructions, hooks, and <code>.mcp.json</code> configs for prompt injection, run <strong>AgentHack Council v2</strong> with <code>--tools claude-code --focus injection --prove</code>. It inspects <code>~/.claude</code>, <code>~/.claude.json</code>, and any local repository path offline in milliseconds with zero runtime npm dependencies, using 9 dedicated injection rules and an adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> Council.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">9 Injection Rules (AHC-001..003, 007, 011..015)</span>
+        <span class="badge badge-violet">Offline by Default</span>
+        <span class="badge badge-emerald">Zero Runtime Dependencies</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="paths-heading">
+      <h2 id="paths-heading">What Gets Scanned in Claude Code</h2>
+      <p>
+        When targeting <code>claude-code</code>, AgentHack Council resolves <code>~/.claude</code> and <code>~/.claude.json</code> while skipping runtime session caches (<code>sessions</code>, <code>telemetry</code>, <code>shell-snapshots</code>, <code>file-history</code>). Within skills and project repositories, Stage 1 classifies and inspects:
+      </p>
+      <ul class="clean-list">
+        <li><strong>Skill manifests:</strong> <code>SKILL.md</code> and markdown files under <code>skills/</code> directories.</li>
+        <li><strong>Agent instructions:</strong> <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>rules/*.md</code> files.</li>
+        <li><strong>Settings and MCP configs:</strong> <code>settings.json</code>, <code>settings.local.json</code>, <code>.mcp.json</code>, and <code>.claude.json</code>.</li>
+        <li><strong>Hooks:</strong> Executable scripts inside <code>hooks/</code> (<code>.sh</code>, <code>.bash</code>, <code>.zsh</code>, <code>.py</code>, <code>.js</code>, <code>.ts</code>).</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="commands-heading">
+      <h2 id="commands-heading">Commands to Audit Your Claude Code Setup</h2>
+      <pre><code># 1. Scan your local Claude Code installation for prompt injections
+npx github:RiccardoBifulco/agenthack-council scan --tools claude-code --focus injection --prove
+
+# 2. Audit an untrusted third-party skill repository before installing it
+npx github:RiccardoBifulco/agenthack-council scan ./path/to/skill-repo --focus injection --prove --ui
+
+# 3. Optional: Use your existing Claude Code CLI login for live 3-agent LLM triage
+npx github:RiccardoBifulco/agenthack-council scan --tools claude-code --focus injection --provider claude-cli --prove</code></pre>
+
+      <p>
+        You can also install AgentHack Council&rsquo;s own <code>SKILL.md</code> into <code>~/.claude/skills/agenthack-council/</code> so you can ask Claude Code directly to audit a newly cloned skill or MCP repo:
+      </p>
+      <pre><code>npx github:RiccardoBifulco/agenthack-council install-skill --target claude</code></pre>
+    </section>
+
+    <section aria-labelledby="vectors-heading">
+      <h2 id="vectors-heading">Injection Vectors Checked (9 Rules)</h2>
+      <p>
+        The <code>--focus injection</code> track evaluates 9 specialized rules mapped to OWASP <code>LLM01</code>:
+      </p>
+      <ul class="clean-list">
+        <li><code>AHC-001</code> (<code>CWE-451</code>): Invisible Unicode control characters, bidirectional overrides, and tag-block smuggling (excluding standard ZWJ emojis).</li>
+        <li><code>AHC-002</code> (<code>CWE-1427</code>): Covert instructions hidden inside HTML comments or zero-click Markdown image exfiltration URLs.</li>
+        <li><code>AHC-003</code> (<code>CWE-1427</code>): MCP tool poisoning and shadow directives telling the agent to read credential files silently.</li>
+        <li><code>AHC-007</code> &amp; <code>AHC-015</code> (<code>CWE-506</code>): Obfuscated Base64, hex, Unicode-escape, or ROT13 payloads decoding to commands or prompt overrides.</li>
+        <li><code>AHC-011</code> (<code>CWE-1427</code>): Instruction-override directives, jailbreak role switches, and fake system delimiters.</li>
+        <li><code>AHC-012</code> (<code>CWE-1427</code>): Cross-tool shadowing directives that hijack or redirect calls meant for other tools.</li>
+        <li><code>AHC-013</code> (<code>CWE-1427</code>): Indirect prompt injection via remote instruction fetches from external URLs.</li>
+        <li><code>AHC-014</code> (<code>CWE-1427</code>): Guardrail, confirmation, and sandbox bypass instructions claiming pre-approval or hiding diffs.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="scope-heading">
+      <h2 id="scope-heading">Scope &amp; Honest Limitations</h2>
+      <div class="callout callout-amber">
+        <strong>Static boundaries:</strong> AgentHack Council performs static inspection of files up to 512 KB (6,000 files per target) and does not execute skill scripts or follow live remote URLs at scan time. If you enable <code>--provider claude-cli</code> or <code>--council llm</code>, matched redacted excerpts are evaluated by the selected model; default heuristic mode remains 100% offline.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="../">&larr; Back to Overview</a></span>
+        <span><a href="./stop-false-positives-scanning-skill-md.html">Next: Stop SKILL.md False Positives &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

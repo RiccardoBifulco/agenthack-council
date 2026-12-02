@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentHack Council vs Cisco AI Defense mcp-scanner — Honest Comparison</title>
+  <meta name="description" content="Compare AgentHack Council v2 with Cisco AI Defense mcp-scanner: static zero-dependency Node.js scanning + 3-agent Model Council vs Python multi-engine YARA, LLM-as-a-judge, and Cisco Inspect API.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/vs/cisco-mcp-scanner.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AgentHack Council vs Cisco AI Defense mcp-scanner">
+  <meta property="og:description" content="Objective engineering comparison between AgentHack Council v2 and cisco-ai-defense/mcp-scanner.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/vs/cisco-mcp-scanner.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a></li>
+          <li><a href="../guides/scan-claude-code-skills-for-prompt-injection.html">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <a href="../alternatives/mcp-scan-alternatives.html">Comparisons</a>
+      <span>/</span>
+      <span>vs Cisco mcp-scanner</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Side-by-Side Technical Comparison</div>
+      <h1>AgentHack Council v2 vs Cisco AI Defense <code>mcp-scanner</code></h1>
+      <p class="lead">
+        <strong>Cisco AI Defense <code>mcp-scanner</code></strong> is an open-source Python scanner and SDK powering Cisco&rsquo;s AI Defense workflows using YARA rules, an LLM-as-a-judge engine, and the Cisco AI Defense Inspect API. <strong>AgentHack Council v2</strong> takes a zero-dependency Node.js approach focused on coding-agent configs, <code>SKILL.md</code> manifests, and adversarial <code>Advocate &rarr; Skeptic &rarr; Judge</code> deliberation.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">Stack: Node.js (0 deps) vs Python + YARA</span>
+        <span class="badge badge-violet">Council: 3-Role Debate vs Single Judge + API</span>
+        <span class="badge badge-emerald">Price: $0 MIT Open Source</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">Architecture &amp; Capability Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>AgentHack Council v2</th>
+              <th>Cisco AI Defense <code>mcp-scanner</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Runtime &amp; Dependencies</strong></td>
+              <td>Node.js (&gt;=18.18.0) with <strong>0 runtime npm dependencies</strong></td>
+              <td>Python CLI/SDK + REST API server mode + YARA/LLM engine dependencies</td>
+            </tr>
+            <tr>
+              <td><strong>Detection Engines</strong></td>
+              <td>15 deterministic rules (9 injection + 6 security) + <code>Advocate &rarr; Skeptic &rarr; Judge</code> Council + static evidence (<code>--prove</code>)</td>
+              <td>Three selectable engines: Cisco AI Defense Inspect API, YARA signature rules, and LLM-as-a-Judge</td>
+            </tr>
+            <tr>
+              <td><strong>Primary Scope</strong></td>
+              <td>Coding agent configs &amp; skills (<code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>.cursorrules</code>, <code>.mcp.json</code>, hooks) + MCP server code</td>
+              <td>MCP server deployments (tools, prompts, resources, server instructions), behavioral code checks, and remote SSE/HTTP endpoints with OAuth</td>
+            </tr>
+            <tr>
+              <td><strong>False-Positive Control</strong></td>
+              <td>Adversarial debate pits an offensive Advocate against a mitigating Skeptic; Judge assigns <code>CONFIRMED</code>, <code>UNCERTAIN</code>, or <code>DISMISSED</code></td>
+              <td>Single LLM-as-a-Judge evaluation paired with YARA signature rules and readiness heuristics</td>
+            </tr>
+            <tr>
+              <td><strong>Zero-Key LLM Option</strong></td>
+              <td>Reuses existing <code>claude-cli</code>, <code>antigravity</code>, <code>codex-cli</code>, <code>gemini-cli</code> logins or local <code>ollama</code>; offline heuristic by default</td>
+              <td>Requires API credentials for LLM-as-a-Judge or Cisco AI Defense Inspect API; offline static/YARA works without keys</td>
+            </tr>
+            <tr>
+              <td><strong>Secret Pre-Redaction</strong></td>
+              <td>Stage-1 masking (<code>AHC-004</code>) scrubs secrets before LLM prompts, JSON, or SARIF output</td>
+              <td>Enterprise policy/API inspection and local code threat analysis</td>
+            </tr>
+            <tr>
+              <td><strong>Production Readiness Checks</strong></td>
+              <td>Focuses on injection and security risks (secrets, unpinned <code>npx</code>, permissions, exfil sinks, cleartext/tunnel URLs, persistence)</td>
+              <td>Includes operational reliability checks (timeouts, retry logic, error handling) alongside security checks</td>
+            </tr>
+            <tr>
+              <td><strong>CI &amp; Agent Integration</strong></td>
+              <td>GitHub Action, <code>SARIF 2.1.0</code>, installable <code>SKILL.md</code>, loopback web dashboard (<code>127.0.0.1:4317</code>)</td>
+              <td>CLI, Python SDK, REST API server, and Cisco DefenseClaw / VS Code extension ecosystem</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="decision-heading">
+      <h2 id="decision-heading">When to Use Each Scanner</h2>
+      <div class="grid-2">
+        <article class="card card-accent-cyan">
+          <h3>When to Choose Cisco <code>mcp-scanner</code></h3>
+          <ul class="clean-list">
+            <li>You are building or governing enterprise MCP servers over remote SSE or streamable HTTP with OAuth flows and want live endpoint inspection.</li>
+            <li>Your security team already writes custom YARA rules or subscribes to Cisco AI Defense and wants a REST API service to integrate into internal platforms.</li>
+            <li>You want operational readiness checks (timeouts, retries, error handling) bundled into the same MCP audit pass.</li>
+          </ul>
+        </article>
+        <article class="card card-accent-violet">
+          <h3>When to Choose AgentHack Council v2</h3>
+          <ul class="clean-list">
+            <li>Your primary attack surface includes coding-agent instruction files (<code>SKILL.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.mdc</code> rules, hooks) across Claude Code, Antigravity, Codex, Cursor, and Windsurf.</li>
+            <li>You want cross-model adversarial verification (e.g., Advocate on Claude, Skeptic on Codex, Judge on Ollama) rather than a single LLM-as-a-judge prompt.</li>
+            <li>You need a self-contained, zero-dependency Node.js scanner with Stage-1 secret redaction and native <code>SARIF 2.1.0</code> GitHub Security uploads.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="cli-heading">
+      <h2 id="cli-heading">Cross-Model Council Example</h2>
+      <p>
+        Unlike single-judge pipelines, AgentHack Council lets you assign different model families to each adversarial role or keep everything local:
+      </p>
+      <pre><code># Cross-model adversarial council using existing local CLI logins + Ollama
+npx github:RiccardoBifulco/agenthack-council scan ./mcp-server \
+  --focus injection \
+  --advocate claude-cli:sonnet \
+  --skeptic codex-cli:o4-mini \
+  --judge ollama:qwen2.5-coder:14b \
+  --prove --ui</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="./snyk-agent-scan.html">&larr; vs Snyk agent-scan</a></span>
+        <span><a href="./aguara-and-skillguard.html">Next: vs Aguara &amp; SkillGuard &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best Open-Source Alternatives to mcp-scan in 2026</title>
+  <meta name="description" content="Engineering guide to the best open-source alternatives to Invariant mcp-scan (now Snyk agent-scan) in 2026: AgentHack Council v2, Cisco mcp-scanner, Aguara, and SkillGuard.">
+  <link rel="canonical" href="https://riccardobifulco.github.io/agenthack-council/alternatives/mcp-scan-alternatives.html">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Best Open-Source Alternatives to mcp-scan in 2026">
+  <meta property="og:description" content="Compare open-source MCP and AI agent security scanners: AgentHack Council v2, Snyk agent-scan, Cisco mcp-scanner, Aguara, and SkillGuard.">
+  <meta property="og:url" content="https://riccardobifulco.github.io/agenthack-council/alternatives/mcp-scan-alternatives.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">&gt;_</span>
+        <span>AgentHack Council</span>
+        <span class="brand-version">v2.0.0</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../#rules">15 Rules</a></li>
+          <li><a href="./mcp-scan-alternatives.html" aria-current="page">Comparisons</a></li>
+          <li><a href="../guides/scan-claude-code-skills-for-prompt-injection.html">Guides</a></li>
+          <li><a class="nav-cta" href="https://github.com/RiccardoBifulco/agenthack-council">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span>Alternatives</span>
+      <span>/</span>
+      <span>Best mcp-scan Alternatives (2026)</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">2026 Landscape Guide</div>
+      <h1>Best Open-Source Alternatives to <code>mcp-scan</code> in 2026</h1>
+      <p class="lead">
+        Invariant Labs&rsquo; original <code>mcp-scan</code> (now maintained as <strong>Snyk <code>agent-scan</code></strong>) helped define MCP tool-poisoning detection. Today, teams looking for offline-first scanning, zero-dependency Node.js execution, custom YARA pipelines, or lower false-positive rates on <code>SKILL.md</code> files have several strong open-source alternatives.
+      </p>
+      <div class="meta-row">
+        <span class="badge badge-cyan">5 Open-Source Tools Compared</span>
+        <span class="badge badge-violet">No Fake Benchmarks</span>
+        <span class="badge badge-emerald">Honest Fit Criteria</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="summary-table">
+      <h2 id="summary-table">Quick Comparison Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Language / Deps</th>
+              <th>Scanning Architecture</th>
+              <th>Best Fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AgentHack Council v2</strong></td>
+              <td>Node.js (&gt;=18.18), <strong>0 runtime npm deps</strong></td>
+              <td>15 static rules + Adversarial Council (<code>Advocate &rarr; Skeptic &rarr; Judge</code>) + static evidence</td>
+              <td>Teams wanting offline-first <code>SKILL.md</code> / MCP / local tool audits with secret pre-redaction and minimal false positives</td>
+            </tr>
+            <tr>
+              <td><strong>Snyk <code>agent-scan</code></strong></td>
+              <td>Python / <code>uv</code></td>
+              <td>Live stdio MCP tool metadata inspection + skill &amp; toxic-flow analysis</td>
+              <td>Organizations standardized on Snyk (<code>SNYK_TOKEN</code>) that want live stdio MCP schema pulling</td>
+            </tr>
+            <tr>
+              <td><strong>Cisco AI Defense <code>mcp-scanner</code></strong></td>
+              <td>Python CLI / SDK / REST API</td>
+              <td>YARA rules + LLM-as-a-Judge + Cisco AI Defense Inspect API</td>
+              <td>Enterprise MCP server deployments needing custom YARA rules, OAuth endpoint audits, and readiness checks</td>
+            </tr>
+            <tr>
+              <td><strong>Aguara</strong> (<code>garagon/aguara</code>)</td>
+              <td>Open-source CLI</td>
+              <td>Static supply-chain, config, and prompt-injection pattern scanning</td>
+              <td>Fast, purely static pre-execution checks in repos and agent configs</td>
+            </tr>
+            <tr>
+              <td><strong>SkillGuard / SkillsGuard</strong></td>
+              <td>Static rule-pack CLI tools</td>
+              <td>Rule-pack / AST checks scoped to <code>SKILL.md</code> and bundled scripts</td>
+              <td>Auditing individual third-party skill packages prior to installation</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="breakdown-heading">
+      <h2 id="breakdown-heading">Detailed Breakdown by Use Case</h2>
+
+      <article class="card card-accent-cyan" style="margin-bottom: 1rem;">
+        <h3>1. AgentHack Council v2 — Best for Zero-Dependency Local &amp; CI Audits Without False-Positive Noise</h3>
+        <p>
+          <strong>AgentHack Council v2</strong> ($0, MIT) is designed specifically for coding-agent ecosystems where traditional regex rules misfire on documentation. Stage 1 scans 8 local tool registries (Claude Code, Antigravity, Codex, Shared Agent Skills, Cursor, Windsurf, Continue, Claude Desktop) and MCP repos in under 50ms while pre-redacting recognized secrets (<code>AHC-004</code>).
+        </p>
+        <p>
+          Stage 2 pits an <strong>Advocate</strong> against a <strong>Skeptic</strong> before a <strong>Judge</strong> issues <code>CONFIRMED</code>, <code>UNCERTAIN</code>, or <code>DISMISSED</code>. It runs completely offline via <code>council-heuristic-v1</code> by default, or reuses your existing <code>claude-cli</code>, <code>antigravity</code>, <code>codex-cli</code>, <code>gemini-cli</code>, or local <code>ollama</code> setup. Read the detailed breakdowns: <a href="../vs/snyk-agent-scan.html">vs Snyk agent-scan</a>, <a href="../vs/cisco-mcp-scanner.html">vs Cisco mcp-scanner</a>, and <a href="../vs/aguara-and-skillguard.html">vs Aguara &amp; SkillGuard</a>.
+        </p>
+      </article>
+
+      <article class="card" style="margin-bottom: 1rem;">
+        <h3>2. Snyk <code>agent-scan</code> (formerly Invariant <code>mcp-scan</code>) — Best for Live Stdio Tool Pulling</h3>
+        <p>
+          If your workflow explicitly relies on connecting to configured stdio MCP servers to inspect live runtime tool schemas and evaluate cross-server toxic flows inside a Snyk-managed pipeline, <code>snyk/agent-scan</code> remains a strong fit.
+        </p>
+      </article>
+
+      <article class="card" style="margin-bottom: 1rem;">
+        <h3>3. Cisco AI Defense <code>mcp-scanner</code> — Best for YARA &amp; Enterprise REST Pipelines</h3>
+        <p>
+          Cisco&rsquo;s <code>mcp-scanner</code> excels when you want a Python SDK or REST server combining YARA signatures, OAuth-authenticated remote MCP scanning, and operational reliability checks (timeouts and retries).
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>4. Aguara &amp; SkillGuard Variants — Best for Single-Stage Static Skill Checks</h3>
+        <p>
+          If you only need fast static rule matching on skill repositories without multi-agent contextual triage or cross-tool local client discovery, static tools like Aguara or SkillGuard provide a straightforward baseline.
+        </p>
+      </article>
+    </section>
+
+    <section aria-labelledby="try-heading">
+      <h2 id="try-heading">Run AgentHack Council in 10 Seconds</h2>
+      <pre><code># Run the zero-install demo workspace
+npx github:RiccardoBifulco/agenthack-council demo --focus injection
+
+# Scan your local installed AI coding tools
+npx github:RiccardoBifulco/agenthack-council injections --prove</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span><a href="../">&larr; Back to Overview</a></span>
+        <span><a href="../guides/scan-claude-code-skills-for-prompt-injection.html">Guide: Scan Claude Code Skills &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
