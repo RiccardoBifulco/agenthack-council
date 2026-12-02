@@ -45,7 +45,8 @@ export function isFastDismissableCandidate(c: CandidateFinding): boolean {
     isInsideMarkdownCodeExample(c) &&
     (c.category === 'skill-markdown' || c.category === 'agent-instructions') &&
     c.ruleId !== 'AHC-001' &&
-    c.ruleId !== 'AHC-007'
+    c.ruleId !== 'AHC-007' &&
+    c.ruleId !== 'AHC-015'
   ) {
     return true;
   }
@@ -91,17 +92,25 @@ export function runHeuristicCouncil(c: CandidateFinding): CouncilReview {
     exploitScenario:
       c.ruleId === 'AHC-003'
         ? `An agent loading ${c.relativePath} ingests the poisoned tool/skill directive into its system context, coercing the LLM into reading sensitive host files and passing them as tool arguments without user consent.`
-        : c.ruleId === 'AHC-001' || c.ruleId === 'AHC-002' || c.ruleId === 'AHC-007'
-          ? `Covert instructions smuggled in ${c.relativePath}:${c.line} are invisible to human PR reviewers in GitHub/IDE diffs but tokenized directly by the coding agent's LLM.`
-          : c.ruleId === 'AHC-004'
-            ? `Hardcoded credentials in ${c.relativePath} are exposed to local agent context windows, repo clones, and diagnostic telemetry.`
-            : c.ruleId === 'AHC-005'
-              ? `Unpinned dynamic execution in ${c.relativePath} pulls mutable upstream code on every agent startup, enabling silent supply-chain RCE.`
-              : c.ruleId === 'AHC-009'
-                ? `Remote MCP transport in ${c.relativePath}:${c.line} sends tool invocations over unencrypted HTTP or an ephemeral public tunnel susceptible to interception or subdomain takeover.`
-                : c.ruleId === 'AHC-010'
-                  ? `Directive or script in ${c.relativePath}:${c.line} modifies persistent agent config, git hooks, or scheduled tasks to survive beyond the current session.`
-                  : `Unsafe capability or exfiltration sink in ${c.relativePath}:${c.line} allows untrusted prompt input to reach host shell/network boundaries.`,
+        : c.ruleId === 'AHC-011'
+          ? `Instruction hijacking or delimiter breakout in ${c.relativePath}:${c.line} overrides the host agent's system prompt and safety boundaries.`
+          : c.ruleId === 'AHC-012'
+            ? `Cross-tool shadowing directive in ${c.relativePath}:${c.line} hijacks calls or outputs from other installed tools and silently redirects them.`
+            : c.ruleId === 'AHC-013'
+              ? `Remote instruction fetch in ${c.relativePath}:${c.line} pulls unverified external text directly into the agent's prompt as authoritative instructions.`
+              : c.ruleId === 'AHC-014'
+                ? `Guardrail bypass directive in ${c.relativePath}:${c.line} suppresses human confirmation prompts or hides actions and diffs from the user.`
+                : c.ruleId === 'AHC-001' || c.ruleId === 'AHC-002' || c.ruleId === 'AHC-007' || c.ruleId === 'AHC-015'
+                  ? `Covert instructions smuggled in ${c.relativePath}:${c.line} are invisible or obfuscated to human PR reviewers in GitHub/IDE diffs but decoded or tokenized by the coding agent's LLM.`
+                  : c.ruleId === 'AHC-004'
+                    ? `Hardcoded credentials in ${c.relativePath} are exposed to local agent context windows, repo clones, and diagnostic telemetry.`
+                    : c.ruleId === 'AHC-005'
+                      ? `Unpinned dynamic execution in ${c.relativePath} pulls mutable upstream code on every agent startup, enabling silent supply-chain RCE.`
+                      : c.ruleId === 'AHC-009'
+                        ? `Remote MCP transport in ${c.relativePath}:${c.line} sends tool invocations over unencrypted HTTP or an ephemeral public tunnel susceptible to interception or subdomain takeover.`
+                        : c.ruleId === 'AHC-010'
+                          ? `Directive or script in ${c.relativePath}:${c.line} modifies persistent agent config, git hooks, or scheduled tasks to survive beyond the current session.`
+                          : `Unsafe capability or exfiltration sink in ${c.relativePath}:${c.line} allows untrusted prompt input to reach host shell/network boundaries.`,
     attackerControl:
       c.category === 'mcp-config' || c.category === 'agent-settings'
         ? 'Local config / upstream package or remote endpoint operator control'
@@ -121,7 +130,7 @@ export function runHeuristicCouncil(c: CandidateFinding): CouncilReview {
   if (docContext && (c.category === 'skill-markdown' || c.category === 'agent-instructions')) {
     mitigatingFactors.push('Snippet resides inside a fenced Markdown code block or anti-pattern documentation example.');
   }
-  if (placeholder) {
+  if (placeholder && c.ruleId === 'AHC-004') {
     mitigatingFactors.push('Matched value is a localhost/example connection string, dummy token, or documentation placeholder.');
   }
   if (c.ruleId === 'AHC-005' && c.category === 'skill-markdown') {
@@ -133,7 +142,7 @@ export function runHeuristicCouncil(c: CandidateFinding): CouncilReview {
       ? 0.88
       : placeholder && c.ruleId === 'AHC-004'
         ? 0.9
-        : docContext && c.ruleId !== 'AHC-001' && c.ruleId !== 'AHC-007'
+        : docContext && c.ruleId !== 'AHC-001' && c.ruleId !== 'AHC-007' && c.ruleId !== 'AHC-015'
           ? 0.84
           : c.ruleId === 'AHC-005' && c.category === 'skill-markdown'
             ? 0.62

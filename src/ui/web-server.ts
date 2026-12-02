@@ -10,7 +10,7 @@ function buildHtml(): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AgentHack Council v${VERSION} — AI Agent & MCP Security Harness</title>
+<title>AgentHack Council v${VERSION} — Prompt Injection Scanner &amp; AI Agent Security</title>
 <style>
   :root {
     --bg: #070a0f;
@@ -203,6 +203,9 @@ function buildHtml(): string {
   .pill-UNCERTAIN { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
   .pill-DISMISSED { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
   .pill-canary { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+  .pill-injection { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.4); }
+  .pill-security { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); }
+  .filter-bar { flex-wrap: wrap; }
   .detail {
     padding: 22px 30px;
     overflow-y: auto;
@@ -301,6 +304,7 @@ function buildHtml(): string {
 <script>
   let currentReport = null;
   let activeFilter = 'ALL';
+  let activeTrack = 'ALL';
   let selectedId = null;
 
   function esc(s) {
@@ -341,10 +345,22 @@ function buildHtml(): string {
     render();
   }
 
+  function setTrack(t) {
+    activeTrack = t;
+    const visible = getFilteredFindings();
+    if (visible.length && !visible.some(x => x.id === selectedId)) {
+      selectedId = visible[0].id;
+    }
+    render();
+  }
+
   function getFilteredFindings() {
     if (!currentReport?.findings) return [];
-    if (activeFilter === 'ALL') return currentReport.findings;
-    return currentReport.findings.filter(f => (f.verdict) === activeFilter);
+    return currentReport.findings.filter(f => {
+      if (activeFilter !== 'ALL' && f.verdict !== activeFilter) return false;
+      if (activeTrack !== 'ALL' && f.track !== activeTrack) return false;
+      return true;
+    });
   }
 
   async function copyPatch(btn) {
@@ -378,9 +394,19 @@ function buildHtml(): string {
       ['UNCERTAIN', \`Uncertain (\${r.summary.uncertain})\`],
       ['DISMISSED', \`Dismissed (\${r.summary.dismissed})\`],
     ];
-    document.getElementById('filterBar').innerHTML = tabs.map(([key, label]) =>
-      \`<button class="filter-tab \${activeFilter === key ? 'active' : ''}" onclick="setFilter('\${key}')">\${label}</button>\`
-    ).join('');
+    const tracks = [
+      ['ALL', 'All Tracks'],
+      ['injection', 'Injection (' + (r.summary.byTrack?.injection ?? 0) + ')'],
+      ['security', 'Security (' + (r.summary.byTrack?.security ?? 0) + ')'],
+    ];
+    document.getElementById('filterBar').innerHTML =
+      tabs.map(([key, label]) =>
+        \`<button class="filter-tab \${activeFilter === key ? 'active' : ''}" onclick="setFilter('\${key}')">\${label}</button>\`
+      ).join('') +
+      '<div style="width:100%;height:1px;background:var(--border);margin:4px 0"></div>' +
+      tracks.map(([key, label]) =>
+        \`<button class="filter-tab \${activeTrack === key ? 'active' : ''}" onclick="setTrack('\${key}')">\${label}</button>\`
+      ).join('');
 
     const visible = getFilteredFindings();
     const list = document.getElementById('findingList');
@@ -397,6 +423,7 @@ function buildHtml(): string {
         <div class="finding-item \${f.id === selectedId ? 'active' : ''}" onclick="selectFinding('\${esc(f.id)}')">
           <div>
             <span class="pill pill-\${v}">\${v}</span>
+            <span class="pill pill-\${esc(f.track || 'security')}">\${esc((f.track || 'security').toUpperCase())}</span>
             \${f.ciBlocking ? '<span class="pill pill-canary">CI policy</span>' : ''}
             \${f.proof?.signal ? '<span class="pill pill-canary">Static evidence</span>' : ''}
             <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">\${sev} · \${esc(f.ruleId)}</span>
@@ -423,7 +450,8 @@ function buildHtml(): string {
     document.getElementById('detailPane').innerHTML = \`
       <div>
         <span class="pill pill-\${v}">⚖ \${v}</span>
-        <span style="font-family:var(--mono);color:var(--muted)">\${esc(f.ruleId)} · \${esc(f.cwe)} · \${esc(f.category)}</span>
+        <span class="pill pill-\${esc(f.track || 'security')}">\${esc((f.track || 'security').toUpperCase())}</span>
+        <span style="font-family:var(--mono);color:var(--muted)">\${esc(f.ruleId)} · \${esc(f.cwe)} · \${esc(f.category)}\${f.tool && f.tool !== 'custom' ? ' · ' + esc(f.tool) : ''}</span>
       </div>
       <h2 style="margin:8px 0 4px 0">\${esc(f.ruleName)}</h2>
       <div style="font-family:var(--mono);color:var(--blue);font-size:13px">\${esc(f.relativePath)}:\${f.line}</div>

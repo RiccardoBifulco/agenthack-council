@@ -45,7 +45,14 @@ export function buildSarifReport(report: ScanReport): Record<string, unknown> {
       level: r.defaultSeverity === 'critical' || r.defaultSeverity === 'high' ? 'error' : 'warning',
     },
     properties: {
-      tags: ['security', 'ai-security', 'mcp', `external/cwe/${r.cwe.toLowerCase()}`],
+      tags: [
+        'security',
+        'ai-security',
+        'mcp',
+        ...(r.track === 'injection' ? ['prompt-injection'] : []),
+        `external/cwe/${r.cwe.toLowerCase()}`,
+      ],
+      track: r.track,
       'security-severity': r.securitySeverityScore,
       precision: 'high',
     },
@@ -92,6 +99,8 @@ export function buildSarifReport(report: ScanReport): Record<string, unknown> {
       },
       properties: {
         findingId: f.id,
+        track: f.track,
+        tool: f.tool,
         category: f.category,
         cwe: f.cwe,
         verdict,
