@@ -18,7 +18,11 @@ export function inspectStaticEvidence(finding: EvaluatedFinding): StaticEvidence
       details: 'The snippet references an SSH credential.',
     };
   }
-  if (['AHC-001', 'AHC-003', 'AHC-007'].includes(finding.ruleId)) {
+  if (
+    ['AHC-001', 'AHC-003', 'AHC-007', 'AHC-011', 'AHC-012', 'AHC-013', 'AHC-014', 'AHC-015'].includes(
+      finding.ruleId,
+    )
+  ) {
     return {
       ...inspection,
       signal: 'suspicious-directive',

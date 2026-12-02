@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
-import type { CandidateFinding, ScanIssue } from '../types.js';
+import type { CandidateFinding, ScanFocus, ScanIssue } from '../types.js';
 import { classifyFile, scanFileContent } from './rules.js';
+import { detectInstalledTools, inferToolFromPath } from './tools.js';
 
 const IGNORED_DIRS = new Set([
   'node_modules',
@@ -28,6 +28,7 @@ const IGNORED_DIRS = new Set([
   '.rustup',
   '.Trash',
   // Agent runtime session/transcript/telemetry directories (not skills or configs)
+  'brain',
   'projects',
   'session-env',
   'sessions',
@@ -119,32 +120,24 @@ async function walkDir(currentDir: string, out: string[], issues: ScanIssue[]): 
 }
 
 export async function discoverLocalAgentPaths(): Promise<string[]> {
-  const home = os.homedir();
-  const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-  const candidates = [
-    path.join(home, '.claude'),
-    path.join(home, '.cursor'),
-    path.join(home, '.codex'),
-    path.join(home, '.gemini', 'config'),
-    path.join(home, '.codeium', 'windsurf'),
-    path.join(home, '.continue'),
-    path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
-    path.join(home, '.config', 'Claude', 'claude_desktop_config.json'),
-    path.join(appData, 'Claude', 'claude_desktop_config.json'),
-  ];
+  const detected = await detectInstalledTools();
+  const seen = new Set<string>();
   const existing: string[] = [];
-  for (const p of candidates) {
-    try {
-      await fs.access(p);
-      existing.push(p);
-    } catch {
-      // skip missing
+  for (const tool of detected) {
+    for (const p of tool.paths) {
+      if (!seen.has(p)) {
+        seen.add(p);
+        existing.push(p);
+      }
     }
   }
   return existing;
 }
 
-export async function runStaticScan(targetPaths: string[]): Promise<StaticScanResult> {
+export async function runStaticScan(
+  targetPaths: string[],
+  options?: { focus?: ScanFocus },
+): Promise<StaticScanResult> {
   const filesToScan = new Map<string, string>();
   const explicitFiles = new Set<string>();
   const scanIssues: ScanIssue[] = [];
@@ -210,7 +203,14 @@ export async function runStaticScan(targetPaths: string[]): Promise<StaticScanRe
 
     filesScanned += 1;
     const relativePath = path.relative(baseRoot, fullPath);
-    candidates.push(...scanFileContent(fullPath, relativePath, content, category));
+    const tool = inferToolFromPath(fullPath);
+    const fileFindings = scanFileContent(fullPath, relativePath, content, category, {
+      focus: options?.focus,
+    });
+    for (const finding of fileFindings) {
+      finding.tool = tool;
+    }
+    candidates.push(...fileFindings);
   }
 
   return { filesScanned, candidates, scanIssues };

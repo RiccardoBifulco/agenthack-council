@@ -9,12 +9,25 @@ import { closeActiveProviderSessions, type ProviderName } from './council/provid
 import { inspectStaticEvidence } from './prover/index.js';
 import { discoverLocalAgentPaths, runStaticScan } from './scanner/index.js';
 import { RULES_CATALOG } from './scanner/rules.js';
-import type { CandidateFinding, EvaluatedFinding, FindingVerdict, ScanReport, Severity } from './types.js';
+import { detectInstalledTools, inferToolFromPath, resolveToolPaths } from './scanner/tools.js';
+import { getSkillMarkdown, installSkill, type SkillInstallTarget } from './skill/index.js';
+import type {
+  AgentToolId,
+  CandidateFinding,
+  EvaluatedFinding,
+  FindingVerdict,
+  RuleTrack,
+  ScanFocus,
+  ScanReport,
+  Severity,
+} from './types.js';
 import { buildSarifReport } from './ui/sarif.js';
 import { VERSION } from './version.js';
 
 export interface AuditOptions {
   targets?: string[];
+  tools?: string[];
+  focus?: ScanFocus;
   councilMode?: 'auto' | 'llm' | 'heuristic' | 'off';
   provider?: ProviderName;
   model?: string;
@@ -64,13 +77,32 @@ function computeScoreAndGrade(findings: EvaluatedFinding[]): {
 export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> {
   const t0 = Date.now();
   const progress = options.onProgress;
+  const focus: ScanFocus = options.focus ?? 'all';
 
-  const targets =
-    options.targets && options.targets.length > 0 ? options.targets : await discoverLocalAgentPaths();
+  let targets: string[];
+  let requestedTools: AgentToolId[] = [];
+  if (options.targets && options.targets.length > 0) {
+    targets = options.targets;
+  } else if (options.tools && options.tools.length > 0) {
+    const resolved = await resolveToolPaths(options.tools);
+    if (resolved.unknownTools.length > 0) {
+      throw new Error(
+        `Unknown tool(s): ${resolved.unknownTools.join(', ')}. Supported: claude-code, antigravity, codex, shared-agents, cursor, windsurf, continue, claude-desktop`,
+      );
+    }
+    targets = resolved.paths;
+    requestedTools = resolved.tools;
+  } else {
+    targets = await discoverLocalAgentPaths();
+  }
 
-  progress?.(`Scanning ${targets.length} target path(s) across 10 agent security rules...`);
+  const activeRuleCount =
+    focus === 'all' ? RULES_CATALOG.length : RULES_CATALOG.filter((r) => r.track === focus).length;
+  progress?.(
+    `Scanning ${targets.length} target path(s) (${focus} focus, ${activeRuleCount} rules)...`,
+  );
   const scanStart = Date.now();
-  const { filesScanned, candidates, scanIssues } = await runStaticScan(targets);
+  const { filesScanned, candidates, scanIssues } = await runStaticScan(targets, { focus });
   const scanMs = Date.now() - scanStart;
   progress?.(`Scanned ${filesScanned} agent/MCP files in ${scanMs}ms -> ${candidates.length} candidate(s)`);
 
@@ -162,6 +194,7 @@ export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> 
   const evaluated = sortEvaluatedFindings(rawEvaluated);
 
   const bySeverity: Record<Severity, number> = { critical: 0, high: 0, medium: 0, low: 0 };
+  const byTrack: Record<RuleTrack, number> = { injection: 0, security: 0 };
   let confirmed = 0;
   let unreviewed = 0;
   let uncertain = 0;
@@ -173,6 +206,7 @@ export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> 
       confirmed += 1;
       const sev = f.council?.judge.finalSeverity ?? f.initialSeverity;
       bySeverity[sev] += 1;
+      byTrack[f.track] += 1;
     } else if (v === 'UNREVIEWED') {
       unreviewed += 1;
     } else if (v === 'UNCERTAIN') {
@@ -182,6 +216,16 @@ export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> 
     }
   }
 
+  const toolsSet = new Set<AgentToolId>(requestedTools);
+  for (const t of targets) {
+    const inferred = inferToolFromPath(t);
+    if (inferred !== 'custom') toolsSet.add(inferred);
+  }
+  for (const f of evaluated) {
+    if (f.tool) toolsSet.add(f.tool);
+  }
+  const toolsScanned = [...toolsSet].sort();
+
   const coverage = filesScanned === 0 ? 'empty' : scanIssues.length ? 'partial' : 'complete';
   const { score, grade } = coverage === 'complete' && actualMode !== 'off'
     ? computeScoreAndGrade(evaluated)
@@ -190,6 +234,8 @@ export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> 
   return {
     version: VERSION,
     targetPath: targets.join(', ') || '(no agent paths found)',
+    focus,
+    toolsScanned,
     scannedAt: new Date().toISOString(),
     durationMs: Date.now() - t0,
     filesScanned,
@@ -208,10 +254,21 @@ export async function runAudit(options: AuditOptions = {}): Promise<ScanReport> 
       uncertain,
       dismissed,
       bySeverity,
+      byTrack,
     },
     findings: evaluated,
   };
 }
 
-export { RULES_CATALOG, buildSarifReport, VERSION };
+export {
+  RULES_CATALOG,
+  buildSarifReport,
+  detectInstalledTools,
+  resolveToolPaths,
+  inferToolFromPath,
+  installSkill,
+  getSkillMarkdown,
+  VERSION,
+};
+export type { SkillInstallTarget };
 export * from './types.js';

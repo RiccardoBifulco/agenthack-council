@@ -1,5 +1,25 @@
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 
+export type RuleTrack = 'injection' | 'security';
+export type ScanFocus = 'injection' | 'security' | 'all';
+export type AgentToolId =
+  | 'claude-code'
+  | 'antigravity'
+  | 'codex'
+  | 'shared-agents'
+  | 'cursor'
+  | 'windsurf'
+  | 'continue'
+  | 'claude-desktop'
+  | 'custom';
+
+export interface DetectedTool {
+  id: Exclude<AgentToolId, 'custom'>;
+  name: string;
+  paths: string[];
+  installed: boolean;
+}
+
 export type VerdictStatus = 'CONFIRMED' | 'UNCERTAIN' | 'DISMISSED';
 export type FindingVerdict = VerdictStatus | 'UNREVIEWED';
 
@@ -19,6 +39,7 @@ export type TargetCategory =
 export interface RuleMetadata {
   id: string;
   name: string;
+  track: RuleTrack;
   cwe: string;
   defaultSeverity: Severity;
   securitySeverityScore: string;
@@ -30,6 +51,8 @@ export interface CandidateFinding {
   id: string;
   ruleId: string;
   ruleName: string;
+  track: RuleTrack;
+  tool?: AgentToolId;
   category: TargetCategory;
   initialSeverity: Severity;
   filePath: string;
@@ -93,6 +116,8 @@ export interface EvaluatedFinding extends CandidateFinding {
 export interface ScanReport {
   version: string;
   targetPath: string;
+  focus: ScanFocus;
+  toolsScanned: AgentToolId[];
   scannedAt: string;
   durationMs: number;
   filesScanned: number;
@@ -111,6 +136,7 @@ export interface ScanReport {
     uncertain: number;
     dismissed: number;
     bySeverity: Record<Severity, number>;
+    byTrack: Record<RuleTrack, number>;
   };
   findings: EvaluatedFinding[];
 }

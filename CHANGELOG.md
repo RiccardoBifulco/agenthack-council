@@ -5,6 +5,19 @@ All notable changes to **AgentHack Council** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-02
+
+### Added
+- **AI Agent Skill (`SKILL.md` + `install-skill`):** Packaged AgentHack Council v2 as an AI agent skill (`SKILL.md`) with one-command installation (`npx agenthack-council install-skill [--target agents|claude|antigravity|codex|all]`) so agents can launch injection & security scans autonomously.
+- **Injection-First Scanning Track (`injections`, `--focus injection|security|all`):** Separated the rule engine into `injection` (9 rules) and `security` (6 rules), adding 5 new prompt injection rules:
+  - `AHC-011`: Prompt Override / Instruction Hijacking & Delimiter Breakout
+  - `AHC-012`: Cross-Tool Shadowing & Silent Tool Redirection
+  - `AHC-013`: Indirect Prompt Injection via Remote Instruction Fetch
+  - `AHC-014`: Guardrail, Approval & Sandbox Bypass Injection
+  - `AHC-015`: Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload
+- **Multi-Tool Registry & Discovery (`tools`, `--tools`):** Explicit detection and targeting for Claude Code (`~/.claude`, `~/.claude.json`), Antigravity (`~/.gemini/antigravity/mcp_config.json`, `skills`, `rules`, `~/.gemini/config`, `~/.gemini/GEMINI.md` while excluding `brain/` transcripts), OpenAI Codex (`~/.codex`), Shared Agent Skills (`~/.agents/skills`), Cursor, Windsurf, Continue, and Claude Desktop.
+- **Track & Tool Metadata Across Outputs:** Added `focus`, `toolsScanned`, `summary.byTrack`, and per-finding `track`/`tool` tags in JSON reports, CLI output, SARIF 2.1.0, and Web Dashboard track filters.
+
 ## [0.2.5] - 2026-11-24
 
 ### Improved

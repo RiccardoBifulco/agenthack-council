@@ -4,22 +4,43 @@ import os from 'node:os';
 import path from 'node:path';
 import type { ProviderName } from './council/providers.js';
 import { createDemoWorkspace } from './fixtures/demo.js';
-import { runAudit, type AuditOptions } from './index.js';
-import { renderCliReport, renderRulesCatalog } from './ui/cli-reporter.js';
+import {
+  detectInstalledTools,
+  installSkill,
+  runAudit,
+  type AuditOptions,
+  type SkillInstallTarget,
+} from './index.js';
+import type { ScanFocus } from './types.js';
+import { renderCliReport, renderDetectedTools, renderRulesCatalog } from './ui/cli-reporter.js';
 import { buildSarifReport } from './ui/sarif.js';
 import { startWebDashboard } from './ui/web-server.js';
 import { VERSION } from './version.js';
 
 function printHelp(): void {
   console.log(`
-⚡ agenthack-council v${VERSION} — Adversarial AI Security Harness for Agents, MCP & Skills
+⚡ agenthack-council v${VERSION} — Prompt Injection Scanner & AI Agent Skill
 
 Usage:
-  npx agenthack-council [path...] [options]
-  npx agenthack-council demo [--ui]
-  npx agenthack-council rules
+  npx agenthack-council [scan|injections] [path...] [options]
+  npx agenthack-council tools [--json]
+  npx agenthack-council install-skill [--target agents|claude|antigravity|codex|all] [--dir <path>]
+  npx agenthack-council demo [--focus injection|security|all] [--ui]
+  npx agenthack-council rules [--focus injection|security|all]
+
+Subcommands:
+  injections              Run an injection-focused scan (sets --focus injection)
+  scan                    Scan local installed tools or explicit target path(s)
+  tools                   Discover installed AI coding tools (Claude Code, Antigravity, Codex, etc.)
+  install-skill           Install SKILL.md into your local AI agent skill directories
+  demo                    Spin up an ephemeral demo workspace with injections & false positives
+  rules                   Show all 15 built-in Injection & Security rules
 
 Options:
+  --focus <track>         Rule track focus: injection | security | all (default: all)
+  --tools <list>          Comma-separated tools to scan: claude-code,antigravity,codex,shared-agents,cursor,windsurf,continue,claude-desktop
+  --target <name>         Target for install-skill: agents | claude | antigravity | codex | all (default: all)
+  --dir <path>            Custom directory for install-skill
   --provider <name>       Zero-key CLI or API provider: antigravity (agy-cli) | claude-cli | codex-cli | gemini-cli | ollama | anthropic | openai | gemini | openrouter
   --model <name>          Override model name (e.g. sonnet, o4-mini, qwen2.5-coder:14b)
   --advocate <spec>       Per-role provider[:model] override (e.g. claude-cli:sonnet)
@@ -55,6 +76,10 @@ async function main(): Promise<void> {
     return;
   }
 
+  let focus: ScanFocus = 'all';
+  const toolsList: string[] = [];
+  let skillTarget: SkillInstallTarget = 'all';
+  let skillDir: string | undefined;
   let councilMode: 'auto' | 'llm' | 'heuristic' | 'off' = 'auto';
   let provider: ProviderName | undefined;
   let model: string | undefined;
@@ -72,7 +97,7 @@ async function main(): Promise<void> {
   let verbose = false;
   let port = 4317;
   const positional: string[] = [];
-  let subcommand: 'rules' | 'demo' | undefined;
+  let subcommand: 'rules' | 'demo' | 'scan' | 'injections' | 'tools' | 'install-skill' | undefined;
 
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -80,7 +105,28 @@ async function main(): Promise<void> {
       positional.push(...args.slice(i + 1));
       break;
     }
-    if (a === '--council') {
+    if (a === '--focus') {
+      const val = args[++i];
+      if (val !== 'injection' && val !== 'security' && val !== 'all') {
+        throw new Error('--focus expects injection, security, or all');
+      }
+      focus = val;
+    } else if (a === '--tools' && args[i + 1]) {
+      toolsList.push(
+        ...args[++i]
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
+      );
+    } else if (a === '--target' && args[i + 1]) {
+      const val = args[++i];
+      if (val !== 'agents' && val !== 'claude' && val !== 'antigravity' && val !== 'codex' && val !== 'all') {
+        throw new Error('--target expects agents, claude, antigravity, codex, or all');
+      }
+      skillTarget = val;
+    } else if (a === '--dir' && args[i + 1]) {
+      skillDir = args[++i];
+    } else if (a === '--council') {
       const mode = args[++i];
       if (mode !== 'auto' && mode !== 'llm' && mode !== 'heuristic' && mode !== 'off') {
         throw new Error('--council expects auto, llm, heuristic, or off');
@@ -117,7 +163,11 @@ async function main(): Promise<void> {
     } else if (a === '--port' && args[i + 1]) {
       port = Number(args[++i]) || 4317;
     } else if (!a.startsWith('-')) {
-      if (!subcommand && positional.length === 0 && (a === 'rules' || a === 'demo')) {
+      if (
+        !subcommand &&
+        positional.length === 0 &&
+        (a === 'rules' || a === 'demo' || a === 'scan' || a === 'injections' || a === 'tools' || a === 'install-skill')
+      ) {
         subcommand = a;
       } else {
         positional.push(a);
@@ -125,8 +175,36 @@ async function main(): Promise<void> {
     }
   }
 
+  if (subcommand === 'injections') {
+    focus = 'injection';
+  }
+
   if (subcommand === 'rules') {
-    console.log(renderRulesCatalog());
+    console.log(renderRulesCatalog(focus));
+    return;
+  }
+
+  if (subcommand === 'tools') {
+    const detected = await detectInstalledTools();
+    if (jsonOut) {
+      console.log(JSON.stringify(detected, null, 2));
+    } else {
+      console.log(renderDetectedTools(detected));
+    }
+    return;
+  }
+
+  if (subcommand === 'install-skill') {
+    const { installedPaths } = await installSkill({ target: skillTarget, customDir: skillDir });
+    if (jsonOut) {
+      console.log(JSON.stringify({ installedPaths }, null, 2));
+    } else {
+      console.log(`\n⚡ Installed AgentHack Injection Scanner skill (v${VERSION}):`);
+      for (const p of installedPaths) {
+        console.log(`  ✓ ${p}`);
+      }
+      console.log('');
+    }
     return;
   }
 
@@ -163,6 +241,8 @@ async function main(): Promise<void> {
   try {
     const auditOptions: AuditOptions = {
       targets,
+      tools: toolsList.length > 0 ? toolsList : undefined,
+      focus,
       councilMode,
       provider,
       model,

@@ -1,5 +1,5 @@
 import { RULES_CATALOG } from '../scanner/rules.js';
-import type { EvaluatedFinding, ScanReport, Severity } from '../types.js';
+import type { DetectedTool, EvaluatedFinding, RuleTrack, ScanFocus, ScanReport, Severity } from '../types.js';
 import { VERSION } from '../version.js';
 
 const C = {
@@ -40,20 +40,55 @@ function verdictPill(f: EvaluatedFinding): string {
   return `${C.bgGreen}${C.green}${C.bold} ⚖ DISMISSED (FP) ${C.reset}`;
 }
 
-export function renderRulesCatalog(): string {
+function trackBadge(track: RuleTrack): string {
+  if (track === 'injection') return `${C.purple}[INJECTION]${C.reset}`;
+  return `${C.blue}[SECURITY]${C.reset}`;
+}
+
+export function renderDetectedTools(tools: DetectedTool[]): string {
   const lines: string[] = [];
   const bar = `${C.gray}${'─'.repeat(84)}${C.reset}`;
   lines.push('');
   lines.push(
-    `${C.bold}${C.cyan}⚡ AGENTHACK COUNCIL${C.reset} ${C.gray}v${VERSION} — Built-in Detection Rules (${RULES_CATALOG.length})${C.reset}`,
+    `${C.bold}${C.cyan}⚡ AGENTHACK COUNCIL${C.reset} ${C.gray}v${VERSION} — Detected Local AI Coding Tools${C.reset}`,
   );
   lines.push(bar);
-  for (const r of RULES_CATALOG) {
-    lines.push(
-      `  ${C.bold}${C.purple}${r.id}${C.reset}  ${sevBadge(r.defaultSeverity).padEnd(18)} ${C.bold}${r.name}${C.reset} ${C.gray}(${r.cwe} · CVSS ${r.securitySeverityScore})${C.reset}`,
-    );
-    lines.push(`           ${C.gray}${r.shortDescription}${C.reset}`);
+  for (const t of tools) {
+    const status = t.installed ? `${C.green}${C.bold}✓ INSTALLED${C.reset}` : `${C.gray}– not found${C.reset}`;
+    lines.push(`  ${status}  ${C.bold}${t.name}${C.reset} ${C.gray}(${t.id})${C.reset}`);
+    for (const p of t.paths) {
+      lines.push(`             ${C.cyan}${p}${C.reset}`);
+    }
   }
+  lines.push(bar);
+  lines.push('');
+  return lines.join('\n');
+}
+
+export function renderRulesCatalog(focus: ScanFocus = 'all'): string {
+  const filtered = focus === 'all' ? RULES_CATALOG : RULES_CATALOG.filter((r) => r.track === focus);
+  const injectionRules = filtered.filter((r) => r.track === 'injection');
+  const securityRules = filtered.filter((r) => r.track === 'security');
+  const lines: string[] = [];
+  const bar = `${C.gray}${'─'.repeat(84)}${C.reset}`;
+  lines.push('');
+  lines.push(
+    `${C.bold}${C.cyan}⚡ AGENTHACK COUNCIL${C.reset} ${C.gray}v${VERSION} — Detection Rules (${filtered.length}${focus !== 'all' ? ` · ${focus} focus` : ''})${C.reset}`,
+  );
+  lines.push(bar);
+  const renderGroup = (title: string, items: typeof RULES_CATALOG) => {
+    if (items.length === 0) return;
+    lines.push(`  ${C.bold}${title}${C.reset}`);
+    for (const r of items) {
+      lines.push(
+        `  ${C.bold}${C.purple}${r.id}${C.reset}  ${sevBadge(r.defaultSeverity).padEnd(18)} ${C.bold}${r.name}${C.reset} ${C.gray}(${r.cwe} · CVSS ${r.securitySeverityScore})${C.reset}`,
+      );
+      lines.push(`           ${C.gray}${r.shortDescription}${C.reset}`);
+    }
+    lines.push('');
+  };
+  renderGroup(`🎯 Prompt Injection & Tool Poisoning Rules (${injectionRules.length})`, injectionRules);
+  renderGroup(`🛡️  Agent & MCP Security Rules (${securityRules.length})`, securityRules);
   lines.push(bar);
   lines.push('');
   return lines.join('\n');
@@ -66,15 +101,19 @@ export function renderCliReport(report: ScanReport, options?: { showDismissed?: 
 
   lines.push('');
   lines.push(
-    `${C.bold}${C.cyan}⚡ AGENTHACK COUNCIL${C.reset} ${C.gray}v${VERSION} — Adversarial Security Harness for AI Agents & MCP${C.reset}`,
+    `${C.bold}${C.cyan}⚡ AGENTHACK COUNCIL${C.reset} ${C.gray}v${VERSION} — Prompt Injection Scanner & AI Agent Security Harness${C.reset}`,
   );
   lines.push(bar);
+  const toolsSummary = report.toolsScanned?.length ? report.toolsScanned.join(', ') : 'custom';
   lines.push(
     `  ${C.gray}Target:${C.reset}  ${report.targetPath}\n` +
+      `  ${C.gray}Focus:${C.reset}   ${C.purple}${report.focus}${C.reset}  ${C.gray}|${C.reset}  ` +
+      `${C.gray}Tools:${C.reset} ${C.cyan}${toolsSummary}${C.reset}\n` +
       `  ${C.gray}Scanned:${C.reset} ${report.filesScanned} agent/MCP files in ${report.durationMs}ms  ${C.gray}|${C.reset}  ` +
       `${C.gray}Council:${C.reset} ${C.purple}${report.modelName}${C.reset}\n` +
       `  ${C.gray}Posture:${C.reset} ${gradeBadge(report.grade, report.score)}  ${C.gray}|${C.reset}  ` +
-      `${C.red}${C.bold}${report.summary.confirmed} Council-confirmed${C.reset} · ` +
+      `${C.red}${C.bold}${report.summary.confirmed} Council-confirmed${C.reset} ` +
+      `(${C.purple}${report.summary.byTrack.injection} Injection${C.reset} · ${C.blue}${report.summary.byTrack.security} Security${C.reset}) · ` +
       `${C.yellow}${report.summary.uncertain} Uncertain${C.reset} · ` +
       `${C.green}${report.summary.dismissed} Dismissed FPs${C.reset}`,
   );
@@ -110,9 +149,11 @@ export function renderCliReport(report: ScanReport, options?: { showDismissed?: 
     const sev = f.council?.judge.finalSeverity ?? f.initialSeverity;
     lines.push('');
     lines.push(
-      `  ${verdictPill(f)}${f.ciBlocking ? ' [CI policy]' : ''} ${sevBadge(sev)} ${C.bold}${f.ruleId}${C.reset} ${f.ruleName} ${C.gray}(${f.cwe})${C.reset}`,
+      `  ${verdictPill(f)}${f.ciBlocking ? ' [CI policy]' : ''} ${trackBadge(f.track)} ${sevBadge(sev)} ${C.bold}${f.ruleId}${C.reset} ${f.ruleName} ${C.gray}(${f.cwe})${C.reset}`,
     );
-    lines.push(`  ${C.cyan}${f.relativePath}:${f.line}${C.reset} ${C.gray}[${f.category}]${C.reset}`);
+    lines.push(
+      `  ${C.cyan}${f.relativePath}:${f.line}${C.reset} ${C.gray}[${f.category}${f.tool && f.tool !== 'custom' ? ` · ${f.tool}` : ''}]${C.reset}`,
+    );
     lines.push(`  ${C.gray}│${C.reset} ${C.dim}${f.snippet}${C.reset}`);
 
     if (f.council) {

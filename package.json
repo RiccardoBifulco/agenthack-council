@@ -1,7 +1,7 @@
 {
   "name": "agenthack-council",
-  "version": "0.2.5",
-  "description": "Adversarial AI Security Harness & Model Council (Advocate -> Skeptic -> Judge) for AI Agents, MCP Servers, SKILL.md & Agentic Repos.",
+  "version": "2.0.0",
+  "description": "Prompt Injection Scanner & AI Agent Skill for Claude Code, Antigravity, Codex, Cursor, Windsurf & MCP Servers — with Adversarial Model Council & Security Audit.",
   "type": "module",
   "bin": {
     "agenthack-council": "./dist/src/cli.js",
@@ -11,6 +11,7 @@
   "types": "./dist/src/index.d.ts",
   "files": [
     "dist/src",
+    "SKILL.md",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -30,10 +31,15 @@
     "mcp",
     "model-context-protocol",
     "claude-code",
+    "antigravity",
     "cursor",
     "codex",
+    "agent-skill",
+    "skill-md",
     "prompt-injection",
+    "indirect-prompt-injection",
     "tool-poisoning",
+    "tool-shadowing",
     "security-scanner",
     "llm-security",
     "model-council",

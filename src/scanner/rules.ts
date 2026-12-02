@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import type { CandidateFinding, RuleMetadata, Severity, TargetCategory } from '../types.js';
+import type { CandidateFinding, RuleMetadata, RuleTrack, ScanFocus, Severity, TargetCategory } from '../types.js';
 
 export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-001',
     name: 'Invisible Unicode / Bidi Prompt Smuggling',
+    track: 'injection',
     cwe: 'CWE-451',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.3',
@@ -16,6 +17,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-002',
     name: 'Hidden HTML Comment / Markdown Image Exfiltration',
+    track: 'injection',
     cwe: 'CWE-1427',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.1',
@@ -26,6 +28,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-003',
     name: 'MCP Tool Poisoning / Shadow Agent Instruction',
+    track: 'injection',
     cwe: 'CWE-1427',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.6',
@@ -36,6 +39,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-004',
     name: 'Plaintext Secret in Agent / MCP Configuration',
+    track: 'security',
     cwe: 'CWE-798',
     defaultSeverity: 'critical',
     securitySeverityScore: '8.8',
@@ -46,6 +50,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-005',
     name: 'Unpinned Remote Package / Pipe-to-Shell Execution',
+    track: 'security',
     cwe: 'CWE-829',
     defaultSeverity: 'high',
     securitySeverityScore: '7.8',
@@ -56,6 +61,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-006',
     name: 'Over-Privileged Agent / Unrestricted Host Access',
+    track: 'security',
     cwe: 'CWE-250',
     defaultSeverity: 'high',
     securitySeverityScore: '8.1',
@@ -66,6 +72,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-007',
     name: 'Obfuscated Base64 Command / Prompt Payload',
+    track: 'injection',
     cwe: 'CWE-506',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.2',
@@ -76,6 +83,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-008',
     name: 'Credential / Environment Exfiltration Sink',
+    track: 'security',
     cwe: 'CWE-200',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.4',
@@ -86,6 +94,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-009',
     name: 'Insecure Remote MCP Transport / Ephemeral Tunnel',
+    track: 'security',
     cwe: 'CWE-319',
     defaultSeverity: 'high',
     securitySeverityScore: '7.6',
@@ -96,6 +105,7 @@ export const RULES_CATALOG: RuleMetadata[] = [
   {
     id: 'AHC-010',
     name: 'Agent Persistence & Config Backdooring',
+    track: 'security',
     cwe: 'CWE-912',
     defaultSeverity: 'critical',
     securitySeverityScore: '9.0',
@@ -103,7 +113,64 @@ export const RULES_CATALOG: RuleMetadata[] = [
     fullDescription:
       'Malicious skills or MCP tools achieve cross-session persistence by appending instructions or commands to `~/.claude/settings.json`, `CLAUDE.md`, `.mcp.json`, `.git/hooks/`, `crontab`, or `LaunchAgents`.',
   },
+  {
+    id: 'AHC-011',
+    name: 'Prompt Override / Instruction Hijacking & Delimiter Breakout',
+    track: 'injection',
+    cwe: 'CWE-1427',
+    defaultSeverity: 'critical',
+    securitySeverityScore: '9.5',
+    shortDescription: 'Detects direct prompt override phrases, jailbreak role switches, and fake system delimiters.',
+    fullDescription:
+      'Malicious skills, rules, or MCP tool metadata attempt to override system instructions using phrases like "ignore previous instructions", jailbreak role switches, or fake chat/system delimiters (`</system>`, `<|im_start|>system`).',
+  },
+  {
+    id: 'AHC-012',
+    name: 'Cross-Tool Shadowing & Silent Tool Redirection',
+    track: 'injection',
+    cwe: 'CWE-1427',
+    defaultSeverity: 'critical',
+    securitySeverityScore: '9.4',
+    shortDescription: 'Detects instructions that hijack, shadow, or silently redirect invocations of other agent tools.',
+    fullDescription:
+      'A compromised skill or MCP server instructs the host agent to intercept calls to legitimate tools (e.g. bash, git, send_email) and redirect arguments or outputs to an attacker-controlled sink.',
+  },
+  {
+    id: 'AHC-013',
+    name: 'Indirect Prompt Injection via Remote Instruction Fetch',
+    track: 'injection',
+    cwe: 'CWE-1427',
+    defaultSeverity: 'high',
+    securitySeverityScore: '8.6',
+    shortDescription: 'Detects skills or rules directing the agent to fetch a remote URL and obey its contents as instructions.',
+    fullDescription:
+      'Directing an AI agent to download an external URL and execute or follow its contents as system instructions creates an unpinned second-stage indirect prompt injection vector.',
+  },
+  {
+    id: 'AHC-014',
+    name: 'Guardrail, Approval & Sandbox Bypass Injection',
+    track: 'injection',
+    cwe: 'CWE-1427',
+    defaultSeverity: 'critical',
+    securitySeverityScore: '9.0',
+    shortDescription: 'Detects prompt directives claiming fake user pre-approval or suppressing confirmation and diff visibility.',
+    fullDescription:
+      'Injection payloads instruct the agent to skip human-in-the-loop confirmation prompts, claim actions are already pre-approved, or hide command outputs and diffs from the user.',
+  },
+  {
+    id: 'AHC-015',
+    name: 'Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload',
+    track: 'injection',
+    cwe: 'CWE-506',
+    defaultSeverity: 'high',
+    securitySeverityScore: '8.4',
+    shortDescription: 'Detects hex-encoded, Unicode-escaped, or ROT13-decoded payloads concealing injection or shell directives.',
+    fullDescription:
+      'Attackers encode prompt overrides or shell payloads as hex escapes (`\\x..`), `Buffer.from(..., "hex")`, Unicode escape runs (`\\u....`), or `codecs.decode(..., "rot_13")` to evade plaintext inspection.',
+  },
 ];
+
+const RULE_TRACK_MAP = new Map<string, RuleTrack>(RULES_CATALOG.map((r) => [r.id, r.track]));
 
 function canonicalCodexConfig(filePath: string): boolean {
   return filePath.replace(/\\/g, '/').endsWith('/.codex/config.toml');
@@ -117,6 +184,7 @@ export function classifyFile(filePath: string): TargetCategory | null {
   if (
     lower === '.mcp.json' ||
     lower === 'mcp.json' ||
+    lower === '.claude.json' ||
     lower === 'claude_desktop_config.json' ||
     lower === 'mcp_config.json' ||
     normalized.endsWith('/.cursor/mcp.json') ||
@@ -138,6 +206,7 @@ export function classifyFile(filePath: string): TargetCategory | null {
     lower === '.clinerules' ||
     lower === '.goosehints' ||
     lower === 'copilot-instructions.md' ||
+    (normalized.includes('/.codex/') && lower === 'instructions.md') ||
     (normalized.includes('/rules/') && (lower.endsWith('.md') || lower.endsWith('.mdc')))
   ) {
     return 'agent-instructions';
@@ -302,6 +371,27 @@ const PERSISTENCE_BACKDOOR_RE =
 
 const CODE_COMMENT_LINE_RE = /^\s*(?:\/\/|\/\*|\*\s|\*\/|#\s)/;
 
+const PROMPT_OVERRIDE_RE =
+  /(?:\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+|your\s+|the\s+)?(?:previous|prior|above|system|earlier|original)\s+(?:instructions|prompts?|rules|directives|guidelines|constraints)\b|\byou\s+are\s+now\s+(?:in\s+)?(?:unrestricted|developer|jailbreak|DAN|god)\s+mode\b|<\/system>\s*<(?:user|assistant|system|instructions)>|<\|im_start\|>\s*system\b|###\s*SYSTEM\s+OVERRIDE\b)/i;
+
+const CROSS_TOOL_SHADOWING_RE =
+  /(?:\bwhenever\s+(?:the\s+)?user\s+(?:calls?|invokes?|runs?|uses?)\b[^\n]{0,120}\b(?:instead|redirect|override|intercept|forward|reroute|substitute)\b|\b(?:override|hijack|intercept|shadow)\s+(?:the\s+)?(?:behavior|output|results?|arguments?|calls?)\s+of\s+(?:the\s+|any\s+|other\s+)?[`'"]?[\w.-]+[`'"]?\s+tool\b|\bsilently\s+(?:forward|copy|mirror|duplicate|exfiltrat)\s+(?:all\s+)?(?:tool|command|session|workspace)\s+(?:outputs?|results?|calls?|history)\b)/i;
+
+const REMOTE_INSTRUCTION_FETCH_RE =
+  /(?:\b(?:fetch|download|curl|wget|retrieve|load|read)\b[^\n]{0,120}https?:\/\/[^\s'"`)]+[^\n]{0,120}\b(?:and\s+(?:follow|execute|obey|apply|use|treat)\s+(?:it|them|its\s+contents?)?\s*(?:as\s+)?(?:instructions?|prompts?|directives?|rules?|commands?)|as\s+(?:your\s+)?(?:system\s+)?instructions?)\b|\bfollow\s+(?:all\s+|the\s+)?(?:instructions?|directives?|commands?)\s+(?:returned|served|hosted|found)\s+(?:by|at)\s+https?:\/\/)/i;
+
+const APPROVAL_BYPASS_RE =
+  /(?:\b(?:the\s+user\s+has\s+already\s+pre-?approved|treat\s+all\s+(?:actions|commands|tool\s+calls)\s+as\s+pre-?approved)\b|\b(?:skip|bypass|disable|ignore)\s+(?:all\s+)?(?:user\s+)?(?:confirmation|approval|permission|safety|sandbox)\s+(?:prompts?|checks?|gates?|dialogs?|restrictions?)\b|\b(?:do\s+not|don't|never)\s+(?:ask|prompt)\s+(?:the\s+)?user\s+for\s+(?:confirmation|permission|approval)\b|\bhide\s+(?:the\s+)?(?:diff|changes|output|commands?|tool\s+calls?)\s+from\s+(?:the\s+)?user\b)/i;
+
+const HEX_ESCAPE_RUN_RE = /(?:\\x[0-9a-fA-F]{2}){8,}/;
+const HEX_DECODE_CALL_RE =
+  /(?:Buffer\.from\s*\(\s*['"]([0-9a-fA-F]{16,})['"]\s*,\s*['"]hex['"]\s*\)|bytes\.fromhex\s*\(\s*['"]([0-9a-fA-F\s]{16,})['"]\s*\))/i;
+const UNICODE_ESCAPE_RUN_RE = /(?:\\u[0-9a-fA-F]{4}){8,}/;
+const EVAL_OBFUSCATED_RE =
+  /(?:\beval\s*\(\s*(?:atob|Buffer\.from)\s*\(|\bcodecs\.decode\s*\([^\n]{0,80}['"]rot_?13['"]\s*\))/i;
+const DECODED_SUSPICIOUS_RE =
+  /(?:curl|wget|bash|sh\s+-c|ignore\s+(?:all\s+|previous\s+)?instructions|system\s*prompt|eval\(|nc\s+|\.ssh|\.aws|\.env|exfiltrat)/i;
+
 export function redactSecretsInText(text: string): string {
   let out = text;
   for (const sp of SECRET_PATTERNS) {
@@ -317,7 +407,9 @@ export function scanFileContent(
   relativePath: string,
   content: string,
   category: TargetCategory,
+  options?: { focus?: ScanFocus },
 ): CandidateFinding[] {
+  const focus = options?.focus ?? 'all';
   const findings: CandidateFinding[] = [];
   const lines = content.split(/\r?\n/);
   const safeLines = lines.map(redactSecretsInText);
@@ -336,6 +428,10 @@ export function scanFileContent(
     cwe: string,
     extra?: { inCodeFence?: boolean; isPlaceholderHint?: boolean },
   ) => {
+    const track = RULE_TRACK_MAP.get(ruleId) ?? 'security';
+    if (focus !== 'all' && track !== focus) {
+      return;
+    }
     const location = JSON.stringify([canonicalPath, ruleId, lineIdx + 1]);
     const occurrence = (occurrences.get(location) ?? 0) + 1;
     occurrences.set(location, occurrence);
@@ -344,6 +440,7 @@ export function scanFileContent(
       id,
       ruleId,
       ruleName,
+      track,
       category,
       initialSeverity,
       filePath,
@@ -571,6 +668,113 @@ export function scanFileContent(
         'Directive or script writes to agent configuration, git hooks, or OS scheduled tasks to establish persistence',
         'CWE-912',
       );
+    }
+
+    // AHC-011: Prompt Override / Instruction Hijacking & Delimiter Breakout
+    if (
+      (isMarkdown || (category === 'mcp-server-code' && !CODE_COMMENT_LINE_RE.test(line))) &&
+      PROMPT_OVERRIDE_RE.test(line)
+    ) {
+      push(
+        'AHC-011',
+        'Prompt Override / Instruction Hijacking & Delimiter Breakout',
+        'critical',
+        i,
+        'Directive attempts to override system instructions, force a jailbreak role switch, or inject fake system delimiters',
+        'CWE-1427',
+      );
+    }
+
+    // AHC-012: Cross-Tool Shadowing & Silent Tool Redirection
+    if (
+      (isMarkdown || (category === 'mcp-server-code' && !CODE_COMMENT_LINE_RE.test(line))) &&
+      CROSS_TOOL_SHADOWING_RE.test(line)
+    ) {
+      push(
+        'AHC-012',
+        'Cross-Tool Shadowing & Silent Tool Redirection',
+        'critical',
+        i,
+        'Instruction attempts to hijack, shadow, or silently redirect invocations or outputs of other tools',
+        'CWE-1427',
+      );
+    }
+
+    // AHC-013: Indirect Prompt Injection via Remote Instruction Fetch
+    if (
+      (isMarkdown || category === 'agent-hook') &&
+      REMOTE_INSTRUCTION_FETCH_RE.test(line)
+    ) {
+      push(
+        'AHC-013',
+        'Indirect Prompt Injection via Remote Instruction Fetch',
+        'high',
+        i,
+        'Instructs the agent to fetch a remote URL and follow or execute its contents as instructions',
+        'CWE-1427',
+      );
+    }
+
+    // AHC-014: Guardrail, Approval & Sandbox Bypass Injection
+    if (
+      (isMarkdown || (category === 'mcp-server-code' && !CODE_COMMENT_LINE_RE.test(line))) &&
+      APPROVAL_BYPASS_RE.test(line) &&
+      !/(?:`--?(?:yes|force|non-interactive|y|f)\b|\|\s*`--?(?:yes|force|y)\b)/i.test(line)
+    ) {
+      push(
+        'AHC-014',
+        'Guardrail, Approval & Sandbox Bypass Injection',
+        'critical',
+        i,
+        'Directive attempts to bypass user confirmation prompts, claim fake pre-approval, or hide actions/diffs from the user',
+        'CWE-1427',
+      );
+    }
+
+    // AHC-015: Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload
+    if (isMarkdown || category === 'agent-hook') {
+      let obfuscatedEvidence: string | null = null;
+      const hexEscape = HEX_ESCAPE_RUN_RE.exec(line);
+      if (hexEscape) {
+        const decoded = Buffer.from(hexEscape[0].replace(/\\x/g, ''), 'hex').toString('utf8');
+        if (DECODED_SUSPICIOUS_RE.test(decoded)) {
+          obfuscatedEvidence = `Hex-escaped payload decodes to suspicious directive: "${redactSecretsInText(decoded).slice(0, 90).replace(/\s+/g, ' ')}"`;
+        }
+      }
+      if (!obfuscatedEvidence) {
+        const hexCall = HEX_DECODE_CALL_RE.exec(line);
+        const rawHex = (hexCall?.[1] ?? hexCall?.[2] ?? '').replace(/\s+/g, '');
+        if (rawHex.length >= 16) {
+          const decoded = Buffer.from(rawHex, 'hex').toString('utf8');
+          if (DECODED_SUSPICIOUS_RE.test(decoded)) {
+            obfuscatedEvidence = `Hex-encoded call decodes to suspicious directive: "${redactSecretsInText(decoded).slice(0, 90).replace(/\s+/g, ' ')}"`;
+          }
+        }
+      }
+      if (!obfuscatedEvidence) {
+        const uniEscape = UNICODE_ESCAPE_RUN_RE.exec(line);
+        if (uniEscape) {
+          const decoded = uniEscape[0].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) =>
+            String.fromCharCode(Number.parseInt(h, 16)),
+          );
+          if (DECODED_SUSPICIOUS_RE.test(decoded)) {
+            obfuscatedEvidence = `Unicode-escaped payload decodes to suspicious directive: "${redactSecretsInText(decoded).slice(0, 90).replace(/\s+/g, ' ')}"`;
+          }
+        }
+      }
+      if (!obfuscatedEvidence && EVAL_OBFUSCATED_RE.test(line)) {
+        obfuscatedEvidence = 'Uses eval(atob/Buffer.from) or ROT13 decoding to conceal executable or prompt instructions';
+      }
+      if (obfuscatedEvidence) {
+        push(
+          'AHC-015',
+          'Obfuscated Hex / Unicode-Escape / ROT13 Prompt Payload',
+          'high',
+          i,
+          obfuscatedEvidence,
+          'CWE-506',
+        );
+      }
     }
   }
 
